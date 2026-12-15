@@ -82,6 +82,18 @@ other `BOARD_PASS_*`. They do nothing now. No redeploy needed.
 
 Keep `HUBSPOT_TOKEN`, `POSTGRES_URL` and the three `BOOTSTRAP_SUPERADMIN_*`.
 
+## If the super admin is ever unreachable
+
+`BOOTSTRAP_SUPERADMIN_*` only takes effect while no **active** super admin row
+exists, so it will not let a second person in while the existing account is
+active. To recover: deactivate that row in `board_users`, set the three
+variables to whoever needs access, redeploy, and sign in.
+
+That is deliberate — it is what stops the bootstrap variables being a standing
+back door — but it does mean whoever holds `POSTGRES_URL` can always reach the
+database directly. The role split is a working agreement about who does what,
+not a lock against whoever owns the Vercel project.
+
 ## Rolling back
 
 Nothing here is destructive. Redeploying the previous build restores the

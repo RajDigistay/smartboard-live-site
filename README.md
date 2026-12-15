@@ -112,8 +112,10 @@ Then set these in **Settings → Environment Variables** (see `.env.example`):
 
 The three `BOOTSTRAP_*` variables only do anything **while no active super admin
 exists**. Once one does, they are ignored — so they can't be used as a back door
-into a running board. They are also the way back in: if every super admin is
-locked out, set them again and sign in.
+into a running board. They are also the way back in, with one caveat worth
+knowing: they work only while no **active** super admin row exists. If the
+super admin account is still active but nobody can sign in to it, deactivate
+that row in `board_users` first, then set these and redeploy.
 
 Redeploy after changing any variable.
 
