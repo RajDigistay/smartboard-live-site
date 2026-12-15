@@ -42,12 +42,27 @@ in if everyone is ever locked out. Leave them in place.
 
 ## Step 3 — Deploy (the switchover)
 
-Confirm steps 1 and 2 are really done, then merge to `main` and let Vercel
-deploy. The board should show an email + password sign-in instead of the
-passcode box.
+**This project is not linked to GitHub.** The live board is deployed from the
+maintainer's own machine with the Vercel CLI, so merging to `main` deploys
+nothing by itself — the switchover happens only when someone runs the deploy.
+That is a useful safety margin: the code can land on `main` and be reviewed
+with the board still running as normal.
+
+Read the change before deploying it. It replaces the whole sign-in path and
+runs with the HubSpot token, so it deserves a read rather than a straight
+deploy. `api/_auth.js`, `api/auth.js` and the bridge script at the top of
+`index.html` are the parts that matter.
+
+Confirm steps 1 and 2 are really done, then:
+
+```bash
+git pull && vercel --prod
+```
+
+The board should show an email + password sign-in instead of the passcode box.
 
 Seeing *"No database attached yet"* means step 1 didn't take: check the
-database is connected to this project, then redeploy.
+database is connected to this project, then deploy again.
 
 ## Step 4 — The super admin adds everyone
 
@@ -60,9 +75,12 @@ won't line up with new ones.
 
 ## Step 5 — Delete the old passcode variables
 
-Once everyone is in: remove `BOARD_PASSCODE`, every `BOARD_PASS_*`, and
-`BOARD_USERS`. They do nothing now. No redeploy needed. Keep `HUBSPOT_TOKEN`,
-`POSTGRES_URL` and the three `BOOTSTRAP_SUPERADMIN_*`.
+Once everyone is in, remove the passcode variables. As of 2026-12-15 those
+are `BOARD_PASSCODE`, `BOARD_PASS_SHUBHAM_SHIRAGUPPI`,
+`BOARD_PASS_SHIVENDU_GAUR` and `BOARD_USERS` — check the project for any
+other `BOARD_PASS_*`. They do nothing now. No redeploy needed.
+
+Keep `HUBSPOT_TOKEN`, `POSTGRES_URL` and the three `BOOTSTRAP_SUPERADMIN_*`.
 
 ## Rolling back
 
