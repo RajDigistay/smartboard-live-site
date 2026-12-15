@@ -455,6 +455,40 @@
   .userchip .sw{color:var(--accent);cursor:pointer;font-weight:700;border-left:1px solid var(--line);padding-left:8px;}
   .userchip .sw:hover{text-decoration:underline;}
   .userchip .rolebadge{font-size:9px;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--accent);border-radius:4px;padding:1px 5px;margin-left:3px;vertical-align:middle;}
+  .userchip .rolebadge.sa{background:linear-gradient(135deg,#7c3aed,#db2777);}
+  /* ---- Users panel (super admin): add / remove people, set roles, reset passwords ---- */
+  #usersmodal{position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:36px 16px;overflow:auto;}
+  .users-card{background:var(--panel);border-radius:14px;width:min(920px,100%);box-shadow:0 24px 70px rgba(15,23,42,.35);overflow:hidden;}
+  .users-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);}
+  .users-h h2{font-size:16px;margin:0;}
+  .users-h .sub{font-size:11.5px;color:var(--muted);}
+  .users-x{margin-left:auto;background:none;border:0;font-size:20px;line-height:1;color:var(--faint);cursor:pointer;padding:2px 6px;}
+  .users-b{padding:14px 18px 18px;}
+  .users-msg{font-size:12.5px;padding:8px 0;color:var(--muted);}
+  .users-msg.err{color:var(--red);}
+  .utab{width:100%;border-collapse:collapse;font-size:13px;}
+  .utab th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:800;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  .utab td{padding:7px 8px;border-bottom:1px solid var(--line2);vertical-align:middle;}
+  .utab tr.off td{opacity:.5;}
+  .utab .nm{font-weight:700;}
+  .utab .em{color:var(--muted);font-size:12px;}
+  .utab select{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:7px;padding:4px 6px;background:var(--panel);color:var(--ink);}
+  .uact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+  .uact button{font:inherit;font-size:11.5px;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:4px 9px;cursor:pointer;white-space:nowrap;}
+  .uact button:hover{border-color:var(--accent);color:var(--accent);}
+  .uact button.danger:hover{border-color:var(--red);color:var(--red);}
+  .uact button:disabled{opacity:.45;cursor:default;border-color:var(--line);color:var(--faint);}
+  .uyou{font-size:10px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:1px 5px;margin-left:5px;}
+  .uadd{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);}
+  .uadd h3{font-size:12.5px;margin:0 0 9px;}
+  .uadd-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .uadd input,.uadd select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--panel);color:var(--ink);}
+  .uadd input{flex:1 1 170px;min-width:0;}
+  .uadd button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:8px;padding:8px 15px;background:var(--accent);color:#fff;cursor:pointer;}
+  .uadd button:disabled{opacity:.6;cursor:default;}
+  .utemp{margin-top:12px;padding:11px 13px;border:1px solid var(--green);background:var(--green-soft);border-radius:10px;font-size:12.5px;line-height:1.5;}
+  .utemp code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 7px;user-select:all;}
+  .utemp .once{display:block;color:#15803d;font-size:11.5px;margin-top:5px;}
   .act-row{display:flex;align-items:baseline;gap:10px;padding:8px 6px;border-top:1px solid var(--line2);font-size:13px;}
   .act-by{font-weight:800;min-width:74px;flex:none;}
   .act-what{flex:1;min-width:0;color:var(--ink);}
@@ -483,84 +517,175 @@
 </div>
 <div id="toasts"></div>
 
-<!-- ==== Live-site bridge: passcode gate + HubSpot proxy shim (added for public Vercel hosting) ==== -->
+<!-- ==== Live-site bridge: email + password sign-in + HubSpot proxy shim (public Vercel hosting) ==== -->
 <style>
   #gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
     background:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
-  #gate .card{background:#fff;color:#0f172a;padding:26px 24px;border-radius:16px;width:320px;
-    box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center;}
-  #gate h1{font-size:17px;margin:0 0 4px;font-weight:800;}
-  #gate p{font-size:12.5px;color:#64748b;margin:0 0 16px;}
+  #gate .card{background:#fff;color:#0f172a;padding:26px 24px;border-radius:16px;width:340px;
+    box-shadow:0 20px 60px rgba(0,0,0,.45);}
+  #gate h1{font-size:17px;margin:0 0 4px;font-weight:800;text-align:center;}
+  #gate p.lead{font-size:12.5px;color:#64748b;margin:0 0 16px;text-align:center;line-height:1.45;}
+  #gate label{display:block;font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;
+    letter-spacing:.04em;margin:0 0 4px;}
   #gate input{width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;
-    margin-bottom:10px;box-sizing:border-box;}
+    margin-bottom:12px;box-sizing:border-box;font-family:inherit;}
+  #gate input:focus{outline:2px solid #4f46e5;outline-offset:-1px;border-color:#4f46e5;}
   #gate button{width:100%;padding:10px;border:0;border-radius:10px;background:#4f46e5;color:#fff;
-    font-weight:700;font-size:14px;cursor:pointer;}
+    font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;}
   #gate button:disabled{opacity:.6;cursor:default;}
-  #gate .err{color:#dc2626;font-size:12px;min-height:15px;margin-bottom:6px;}
+  #gate .err{color:#dc2626;font-size:12px;min-height:15px;margin:0 0 8px;text-align:center;line-height:1.4;}
+  #gate .hint{font-size:11.5px;color:#94a3b8;margin:12px 0 0;text-align:center;line-height:1.45;}
+  #gate .linkish{background:none;border:0;color:#4f46e5;font-size:11.5px;font-weight:700;cursor:pointer;
+    padding:0;width:auto;margin-top:10px;display:block;margin-left:auto;margin-right:auto;}
 </style>
 <script>
 (function(){
-  var KEY="smartboard.pass", UKEY="smartboard.user", RKEY="smartboard.role";
-  function getPass(){ try{return localStorage.getItem(KEY)||"";}catch(e){return "";} }
-  function setPass(v){ try{localStorage.setItem(KEY,v);}catch(e){} }
-  function clearPass(){ try{localStorage.removeItem(KEY);localStorage.removeItem(UKEY);localStorage.removeItem(RKEY);}catch(e){} }
-  // Expose current user/role + a switch-user action for the board header.
-  window.boardUser = function(){ try{return localStorage.getItem(UKEY)||"";}catch(e){return "";} };
-  window.boardRole = function(){ try{return localStorage.getItem(RKEY)||"member";}catch(e){return "member";} };
-  window.boardSwitchUser = function(){ clearPass(); location.reload(); };
+  var TKEY="smartboard.token", MKEY="smartboard.me";
+  // Left over from the shared-passcode gate this replaced — cleared so nothing stale lingers.
+  ["smartboard.pass","smartboard.user","smartboard.role"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
 
-  function showGate(msg){
+  function getTok(){ try{ return localStorage.getItem(TKEY)||""; }catch(e){ return ""; } }
+  function setTok(v){ try{ localStorage.setItem(TKEY,v); }catch(e){} }
+  function getMe(){ try{ return JSON.parse(localStorage.getItem(MKEY)||"null")||null; }catch(e){ return null; } }
+  function setMe(u){ try{ localStorage.setItem(MKEY,JSON.stringify(u||null)); }catch(e){} }
+  function clearAuth(){ try{ localStorage.removeItem(TKEY); localStorage.removeItem(MKEY); }catch(e){} }
+
+  // Roles, least to most: member < admin < superadmin (see api/_users.js). Anything unrecognised
+  // is a member. These only decide what the page SHOWS — every one is checked again on the server,
+  // so hiding a control is never the actual guard.
+  function normRole(r){ var x=String(r==null?"":r).toLowerCase().replace(/[\s._-]/g,""); return x==="superadmin"?"superadmin":x==="admin"?"admin":"member"; }
+  window.boardUser  = function(){ var m=getMe(); return (m&&m.name)||(m&&m.email)||""; };
+  window.boardEmail = function(){ var m=getMe(); return (m&&m.email)||""; };
+  window.boardRole  = function(){ var m=getMe(); return normRole(m&&m.role); };
+  // "admin or above" — use this for everything an admin could already do, so a superadmin is never
+  // left with LESS access than an admin.
+  window.boardIsAdmin = function(){ var r=window.boardRole(); return r==="admin"||r==="superadmin"; };
+  // Reserved to the top tier: deleting notes, the audit log, and managing users.
+  window.boardIsSuperAdmin = function(){ return window.boardRole()==="superadmin"; };
+  window.boardSignOut = function(){ clearAuth(); location.reload(); };
+  window.boardSwitchUser = window.boardSignOut;
+
+  // ---- /api/auth: sign-in, password changes and user management ----
+  // Resolves to {ok, status, data}; a dead session drops straight back to the sign-in screen.
+  window.boardApi = function(action, payload){
+    var h = {"content-type":"application/json"};
+    var tk = getTok(); if(tk) h.authorization = "Bearer "+tk;
+    var body = {action:action};
+    for(var k in (payload||{})) if(Object.prototype.hasOwnProperty.call(payload,k)) body[k]=payload[k];
+    return fetch("/api/auth",{method:"POST",headers:h,body:JSON.stringify(body)}).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){
+        if(r.status===401 && action!=="login"){ clearAuth(); gateWhenReady("signin","Your session has expired — sign in again"); }
+        if(r.status===403 && j && j.mustChange){ var m=getMe()||{}; m.mustChange=true; setMe(m); gateWhenReady("newpass",""); }
+        return {ok:r.status>=200&&r.status<300, status:r.status, data:j||{}};
+      });
+    }, function(){ return {ok:false, status:0, data:{error:"Can't reach the server"}}; });
+  };
+
+  // ---- the sign-in / set-a-password screen ----
+  var gateMode="signin";
+  function showGate(mode, msg){
+    var want = mode || gateMode || "signin";
     var g=document.getElementById("gate");
-    if(g){ if(msg){var ee=g.querySelector(".err"); if(ee) ee.textContent=msg;} return; }
-    g=document.createElement("div"); g.id="gate";
-    g.innerHTML='<div class="card"><h1>Smart Board</h1>'
-      +'<p>Enter the passcode to view the live board.</p>'
-      +'<div class="err">'+(msg||"")+'</div>'
-      +'<input id="gpass" type="password" placeholder="Passcode" autocomplete="off">'
-      +'<button id="gbtn">Unlock</button></div>';
-    (document.body||document.documentElement).appendChild(g);
-    var inp=g.querySelector("#gpass"), btn=g.querySelector("#gbtn"), err=g.querySelector(".err");
-    function submit(){
-      var v=inp.value||"";
-      if(!v){ err.textContent="Enter a passcode"; return; }
-      btn.disabled=true; err.textContent="Checking…";
-      fetch("/api/hs",{method:"POST",headers:{"content-type":"application/json","x-board-pass":v},
-        body:JSON.stringify({tool:"ping"})})
-        .then(function(r){
-          if(r.status===200){ setPass(v); r.json().then(function(j){ try{localStorage.setItem(UKEY,(j&&j.user)||"");localStorage.setItem(RKEY,(j&&j.role)||"member");}catch(e){} location.reload(); }).catch(function(){ location.reload(); }); return; }
-          btn.disabled=false;
-          if(r.status===401) err.textContent="Wrong passcode";
-          else if(r.status===404) err.textContent="No backend here — open the live site URL, not the local file";
-          else err.textContent="Server error ("+r.status+") — check BOARD_PASSCODE is set";
-        })
-        .catch(function(){ btn.disabled=false; err.textContent="Can't reach the server — open the live site URL"; });
+    // Already on this screen: just update the message. The board keeps retrying in the background
+    // while signed out, and rebuilding the card each time would wipe whatever is being typed.
+    if(g && g.getAttribute("data-mode")===want){
+      if(msg){ var e0=g.querySelector(".err"); if(e0) e0.textContent=msg; }
+      return;
     }
+    gateMode = want;
+    if(!g){ g=document.createElement("div"); g.id="gate"; (document.body||document.documentElement).appendChild(g); }
+    g.setAttribute("data-mode", want);
+    var me=getMe()||{};
+    if(gateMode==="newpass"){
+      g.innerHTML='<div class="card">'
+        +'<h1>Set your password</h1>'
+        +'<p class="lead">You\'re signed in as <b>'+String(me.email||"").replace(/[&<>"]/g,"")+'</b>.<br>Choose a password only you know.</p>'
+        +'<div class="err"></div>'
+        +'<label for="gcur">Current (one-time) password</label><input id="gcur" type="password" autocomplete="current-password">'
+        +'<label for="gnew">New password</label><input id="gnew" type="password" autocomplete="new-password" placeholder="At least 10 characters">'
+        +'<label for="gnew2">Repeat new password</label><input id="gnew2" type="password" autocomplete="new-password">'
+        +'<button id="gbtn">Save password</button>'
+        +'<button class="linkish" id="gout">Sign in as someone else</button>'
+        +'</div>';
+    } else {
+      g.innerHTML='<div class="card">'
+        +'<h1>Smart Board</h1>'
+        +'<p class="lead">Sign in with your work email.</p>'
+        +'<div class="err"></div>'
+        +'<label for="gemail">Email</label><input id="gemail" type="email" autocomplete="username" autocapitalize="off" spellcheck="false">'
+        +'<label for="gpass">Password</label><input id="gpass" type="password" autocomplete="current-password">'
+        +'<button id="gbtn">Sign in</button>'
+        +'<p class="hint">No account, or forgotten your password? Ask the super admin to add you or reset it.</p>'
+        +'</div>';
+    }
+    var err=g.querySelector(".err"), btn=g.querySelector("#gbtn");
+    if(msg) err.textContent=msg;
+    var out=g.querySelector("#gout"); if(out) out.onclick=window.boardSignOut;
+
+    function busy(on,label){ btn.disabled=on; if(on) err.textContent=label||"Checking…"; }
+
+    function submitSignIn(){
+      var email=(g.querySelector("#gemail").value||"").trim(), pw=g.querySelector("#gpass").value||"";
+      if(!email||!pw){ err.textContent="Enter your email and password"; return; }
+      busy(true,"Signing in…");
+      window.boardApi("login",{email:email,password:pw}).then(function(r){
+        if(r.ok && r.data.token){
+          setTok(r.data.token); setMe(r.data.user);
+          if(r.data.user && r.data.user.mustChange){ showGate("newpass",""); return; }
+          location.reload(); return;
+        }
+        busy(false,"");
+        err.textContent = r.data.error || ("Couldn't sign in ("+r.status+")");
+      });
+    }
+    function submitNewPass(){
+      var cur=g.querySelector("#gcur").value||"", a=g.querySelector("#gnew").value||"", b=g.querySelector("#gnew2").value||"";
+      if(!cur||!a){ err.textContent="Fill in every field"; return; }
+      if(a!==b){ err.textContent="The two new passwords don't match"; return; }
+      busy(true,"Saving…");
+      window.boardApi("change_password",{currentPassword:cur,newPassword:a}).then(function(r){
+        if(r.ok && r.data.token){ setTok(r.data.token); setMe(r.data.user); location.reload(); return; }
+        busy(false,"");
+        err.textContent = r.data.error || ("Couldn't save ("+r.status+")");
+      });
+    }
+    var submit = gateMode==="newpass" ? submitNewPass : submitSignIn;
     btn.onclick=submit;
-    inp.onkeydown=function(e){ if(e.key==="Enter") submit(); };
-    setTimeout(function(){ inp.focus(); },50);
+    g.querySelectorAll("input").forEach(function(i){ i.onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); submit(); } }; });
+    var first=g.querySelector("input"); if(first) setTimeout(function(){ first.focus(); },50);
   }
-  function gateWhenReady(msg){
-    if(document.body) showGate(msg);
-    else document.addEventListener("DOMContentLoaded",function(){showGate(msg);});
+  function gateWhenReady(mode,msg){
+    if(document.body) showGate(mode,msg);
+    else document.addEventListener("DOMContentLoaded",function(){ showGate(mode,msg); });
   }
+  window.boardShowGate = gateWhenReady;
 
   // The board calls window.cowork.callMcpTool exactly as it did inside Cowork.
   // Here we route every call to our own /api/hs proxy, which holds the HubSpot token.
   window.cowork = window.cowork || {};
   window.cowork.callMcpTool = function(tool, args){
-    var pass=getPass();
-    if(!pass){ gateWhenReady(); return Promise.resolve({isError:true, content:[{type:"text",text:"Locked"}]}); }
+    var tk=getTok();
+    if(!tk){ gateWhenReady("signin"); return Promise.resolve({isError:true, content:[{type:"text",text:"Signed out"}]}); }
+    // Still on a one-time password: the server would refuse anyway, so don't bother it.
+    var who=getMe();
+    if(who && who.mustChange){ gateWhenReady("newpass"); return Promise.resolve({isError:true, content:[{type:"text",text:"Set a new password before continuing"}]}); }
     return fetch("/api/hs",{method:"POST",
-      headers:{"content-type":"application/json","x-board-pass":pass},
+      headers:{"content-type":"application/json","authorization":"Bearer "+tk},
       body:JSON.stringify({tool:tool,args:args})})
       .then(function(r){
-        if(r.status===401){ clearPass(); gateWhenReady("Session expired — enter the passcode");
-          return {isError:true, content:[{type:"text",text:"Unauthorized"}]}; }
-        return r.json();
+        if(r.status===401){ clearAuth(); gateWhenReady("signin","Your session has expired — sign in again");
+          return {isError:true, content:[{type:"text",text:"Signed out"}]}; }
+        return r.json().then(function(j){
+          if(r.status===403 && j && j.mustChange){ var m=getMe()||{}; m.mustChange=true; setMe(m); gateWhenReady("newpass",""); }
+          return j;
+        }, function(){ return {isError:true, content:[{type:"text",text:"Bad response from the server"}]}; });
       });
   };
 
-  if(!getPass()) gateWhenReady();
+  // Where the page starts: signed out, still on a one-time password, or straight into the board.
+  var me0=getMe();
+  if(!getTok()) gateWhenReady("signin");
+  else if(me0 && me0.mustChange) gateWhenReady("newpass");
 })();
 </script>
 <!-- ==== end bridge ==== -->
@@ -602,7 +727,7 @@
   };
   const PRI_ORDER=["URGENT","HIGH","MEDIUM","LOW","NONE"];
   // Must match BUILD in api/hs.js. When the server is newer, this open page reloads to pick up the new code.
-  const BUILD="2026-12-15a";
+  const BUILD="2026-12-15c";
   async function checkBuild(){
     try{
       const r=await window.cowork.callMcpTool("build",{});
@@ -760,6 +885,8 @@
     }catch(e){}
   }
   async function load(silent){
+    // Signed out, or still setting a first password: the gate is up and there is nothing to fetch.
+    if(document.getElementById("gate")) return;
     if(!window.cowork||!window.cowork.callMcpTool){
       document.getElementById("content").innerHTML='<div class="errbox">This board is live and must run inside Cowork to reach HubSpot. Open it from the Cowork sidebar.</div>';
       return;
@@ -991,7 +1118,7 @@
     const t=TMAP[tid]; const x=t&&t.tasks[idx]; title=(title||"").trim();
     if(x&&x.id&&title&&title!==x.title){
       const s=otaState(t,x), m=OTA[t.id]&&OTA[t.id][x.id];
-      if(s.done&&m&&m.live&&!m.doneBy&&!m.liveBy&&window.boardRole&&window.boardRole()==="admin"){
+      if(s.done&&m&&m.live&&!m.doneBy&&!m.liveBy&&window.boardIsAdmin&&window.boardIsAdmin()){
         const old=x.title;
         const hit=ACTIVITY.find(a=>(a.id?String(a.id)===String(t.id):a.ticket===t.subject)&&(a.action==="OTA live: "+old||a.action==="Task completed: "+old));
         if(hit) window.cowork.callMcpTool("ota_attr",{ticketId:t.id,entries:[{taskId:x.id,stage:"live",by:hit.by}]}).then(r=>{ const c=r&&r.structuredContent; if(c&&c.ota) OTA[t.id]=c.ota; }).catch(()=>{});
@@ -1037,7 +1164,7 @@
   // batches so a large portal doesn't block on one huge request.
   async function loadOtaNotes(){
     if(state.reportOpen===false) return;
-    if(window.boardRole&&window.boardRole()==="admin"&&!propsLoaded&&!propsLoading) loadServices();   // Property services notes for the report
+    if(window.boardIsAdmin&&window.boardIsAdmin()&&!propsLoaded&&!propsLoading) loadServices();   // Property services notes for the report
     const pending=TICKETS.map(t=>t.id).filter(id=>!(id in OTANOTES));
     if(!pending.length) return;
     pending.forEach(id=>{ OTANOTES[id]=null; });   // mark loading
@@ -1074,7 +1201,7 @@
   const isMandes=t=>/mandes\s*mango/i.test((t.hotel||"")+" "+(t.subject||""));
   const OTA_BY_BACKFILL=[{day:"2026-10-12",who:t=>isMandes(t)?"Shubham":"Raj"},{day:"2026-10-13",who:t=>isMandes(t)?"Shubham":""}];
   async function backfillOtaBy(){
-    if(!window.boardRole||window.boardRole()!=="admin") return;
+    if(!window.boardIsAdmin||!window.boardIsAdmin()) return;
     const dayOfTs=(ts)=>{ const d=new Date(ts); return isNaN(d)?"":localDay(d); };
     let changed=false;
     for(const t of TICKETS){
@@ -1209,7 +1336,8 @@
   const OWNER_TYPES=["CM Integration","OTA listing","OTA Optimizataion"];
   const hasOwnerField=(t)=>OWNER_TYPES.indexOf(t.type)>-1;
   let TEAM=[], teamLoading=false;
-  async function loadTeam(){ if(teamLoading||TEAM.length) return; teamLoading=true;
+  // force=true after the Users panel changes the directory, so the Owner dropdown picks it up at once.
+  async function loadTeam(force){ if(teamLoading||(TEAM.length&&!force)) return; teamLoading=true;
     try{ const r=await window.cowork.callMcpTool("team_list",{}); const a=(r&&r.structuredContent&&r.structuredContent.team)||[]; if(a.length){ TEAM=a.map(String); renderSoon(); } }catch(e){}
     teamLoading=false; }
   function ownerSelect(t){
@@ -1668,12 +1796,126 @@
   function renderUserChip(){
     const uc=document.getElementById("userchip"); if(!uc) return;
     const u=(window.boardUser&&window.boardUser())||"";
-    const admin=(window.boardRole&&window.boardRole())==="admin";
-    uc.innerHTML = u ? ('<span class="who">👤 '+esc(u)+(admin?' <span class="rolebadge">ADMIN</span>':'')+'</span><span class="sw" id="switchuser">Switch</span>') : '';
+    const email=(window.boardEmail&&window.boardEmail())||"";
+    const role=(window.boardRole&&window.boardRole())||"member";
+    const badge = role==="superadmin" ? ' <span class="rolebadge sa">SUPER ADMIN</span>' : role==="admin" ? ' <span class="rolebadge">ADMIN</span>' : '';
+    const usersBtn = (window.boardIsSuperAdmin&&window.boardIsSuperAdmin())
+      ? '<span class="sw" id="openusers" title="Add or remove people, set roles, reset passwords">👥 Users</span>' : '';
+    uc.innerHTML = u ? ('<span class="who" title="'+esc(email)+'">👤 '+esc(u)+badge+'</span>'+usersBtn+'<span class="sw" id="switchuser">Sign out</span>') : '';
     const sw=document.getElementById("switchuser");
-    if(sw) sw.onclick=function(){ if(window.boardSwitchUser) window.boardSwitchUser(); };
+    if(sw) sw.onclick=function(){ if(window.boardSignOut) window.boardSignOut(); };
+    const ou=document.getElementById("openusers");
+    if(ou) ou.onclick=openUsersPanel;
   }
-  // ----- Activity Logs page (detailed history, admin-only, opened from the report) -----
+
+  // ----- Users panel (SUPER ADMIN only) -----
+  // The whole point of it: people are added, re-roled and removed here, at runtime. Nobody has to
+  // touch Vercel or redeploy to get someone onto the board.
+  const UROLES=[["member","Member"],["admin","Admin"],["superadmin","Super admin"]];
+  function openUsersPanel(){
+    if(!window.boardIsSuperAdmin||!window.boardIsSuperAdmin()) return;
+    const ex=document.getElementById("usersmodal"); if(ex) ex.remove();
+    const m=document.createElement("div"); m.id="usersmodal";
+    m.innerHTML='<div class="users-card">'
+      +'<div class="users-h"><div><h2>👥 Users</h2><div class="sub">Everyone who can sign in. Changes take effect straight away — no redeploy.</div></div>'
+      +'<button class="users-x" id="usersclose" title="Close">×</button></div>'
+      +'<div class="users-b"><div id="usersbody"><div class="users-msg">Loading…</div></div></div></div>';
+    document.body.appendChild(m);
+    document.getElementById("usersclose").onclick=()=>m.remove();
+    m.onclick=(e)=>{ if(e.target===m) m.remove(); };
+    loadUsersPanel();
+  }
+  let USERS_LIST=[], USERS_NOTE="";
+  async function loadUsersPanel(){
+    const r=await window.boardApi("users_list",{});
+    if(!r.ok){ paintUsers('<div class="users-msg err">'+esc(r.data.error||"Couldn\'t load the user list")+'</div>'); return; }
+    USERS_LIST=r.data.users||[];
+    paintUsers(usersBodyHtml());
+  }
+  function paintUsers(html){
+    const b=document.getElementById("usersbody"); if(!b) return;
+    b.innerHTML=html; wireUsers();
+  }
+  function fmtLogin(ts){ if(!ts) return "never"; const d=new Date(ts); if(isNaN(d)) return "—";
+    return d.toLocaleDateString([], {day:"numeric",month:"short"})+" "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); }
+  function usersBodyHtml(){
+    const meEmail=((window.boardEmail&&window.boardEmail())||"").toLowerCase();
+    let h = USERS_NOTE;
+    h+='<table class="utab"><thead><tr><th>Person</th><th>Role</th><th>Last signed in</th><th></th></tr></thead><tbody>';
+    USERS_LIST.forEach(u=>{
+      const isMe=u.email.toLowerCase()===meEmail;
+      h+='<tr class="'+(u.active?'':'off')+'">'
+        +'<td><div class="nm">'+esc(u.name||u.email)+(isMe?'<span class="uyou">YOU</span>':'')+(u.active?'':' <span class="em">· deactivated</span>')+'</div>'
+          +'<div class="em">'+esc(u.email)+(u.mustChange?' · must set a password':'')+'</div></td>'
+        +'<td><select data-urole="'+esc(u.id)+'">'+UROLES.map(o=>'<option value="'+o[0]+'"'+(o[0]===u.role?' selected':'')+'>'+o[1]+'</option>').join("")+'</select></td>'
+        +'<td class="em">'+esc(fmtLogin(u.lastLoginAt))+'</td>'
+        +'<td><div class="uact">'
+          +'<button data-ureset="'+esc(u.id)+'">Reset password</button>'
+          +'<button data-utoggle="'+esc(u.id)+'">'+(u.active?'Deactivate':'Reactivate')+'</button>'
+          +'<button class="danger" data-udel="'+esc(u.id)+'"'+(isMe?' disabled title="You can\'t delete your own account"':'')+'>Delete</button>'
+        +'</div></td></tr>';
+    });
+    h+='</tbody></table>';
+    h+='<div class="uadd"><h3>Add someone</h3><div class="uadd-row">'
+      +'<input id="unew-email" type="email" placeholder="name@company.com" autocapitalize="off" spellcheck="false">'
+      +'<input id="unew-name" type="text" placeholder="Full name">'
+      +'<select id="unew-role">'+UROLES.map(o=>'<option value="'+o[0]+'"'+(o[0]==="member"?' selected':'')+'>'+o[1]+'</option>').join("")+'</select>'
+      +'<button id="unew-add">Add user</button></div>'
+      +'<div class="users-msg">They get a one-time password, shown here once, and must choose their own when they first sign in.</div></div>';
+    return h;
+  }
+  // A one-time password is shown exactly once — it is a hash from here on, so it can only be reset.
+  function tempNote(user, temp){
+    return '<div class="utemp"><b>'+esc(user.name||user.email)+'</b> can now sign in with:<br>'
+      +'Email <code>'+esc(user.email)+'</code> &nbsp; Password <code>'+esc(temp)+'</code>'
+      +'<span class="once">Copy it now — it can\'t be shown again, only reset. They must change it at first sign-in.</span></div>';
+  }
+  function usersErr(msg){ USERS_NOTE='<div class="users-msg err">'+esc(msg)+'</div>'; paintUsers(usersBodyHtml()); }
+  function wireUsers(){
+    const body=document.getElementById("usersbody"); if(!body) return;
+    const act=async (fn)=>{ USERS_NOTE=""; await fn(); };
+    body.querySelectorAll("[data-urole]").forEach(el=>el.onchange=()=>act(async()=>{
+      const r=await window.boardApi("user_update",{id:el.dataset.urole, role:el.value});
+      if(!r.ok){ usersErr(r.data.error||"Couldn't change that role"); return; }
+      toast("Role updated","ok"); await loadUsersPanel(); loadTeam(true);
+    }));
+    body.querySelectorAll("[data-utoggle]").forEach(el=>el.onclick=()=>act(async()=>{
+      const u=USERS_LIST.find(x=>x.id===el.dataset.utoggle); if(!u) return;
+      if(u.active && !confirm("Deactivate "+(u.name||u.email)+"? They'll be signed out and won't be able to sign in."))return;
+      const r=await window.boardApi("user_update",{id:u.id, active:!u.active});
+      if(!r.ok){ usersErr(r.data.error||"Couldn't change that account"); return; }
+      toast(u.active?"Deactivated":"Reactivated","ok"); await loadUsersPanel(); loadTeam(true);
+    }));
+    body.querySelectorAll("[data-ureset]").forEach(el=>el.onclick=()=>act(async()=>{
+      const u=USERS_LIST.find(x=>x.id===el.dataset.ureset); if(!u) return;
+      if(!confirm("Reset the password for "+(u.name||u.email)+"? They'll be signed out and will need the new one-time password."))return;
+      const r=await window.boardApi("user_reset",{id:u.id});
+      if(!r.ok){ usersErr(r.data.error||"Couldn't reset that password"); return; }
+      USERS_NOTE=tempNote(r.data.user, r.data.tempPassword);
+      await loadUsersPanel();
+    }));
+    body.querySelectorAll("[data-udel]").forEach(el=>el.onclick=()=>act(async()=>{
+      const u=USERS_LIST.find(x=>x.id===el.dataset.udel); if(!u) return;
+      if(!confirm("Delete "+(u.name||u.email)+" entirely?\n\nTheir name stays on everything they did. Deactivate instead if you only want to block access."))return;
+      const r=await window.boardApi("user_delete",{id:u.id});
+      if(!r.ok){ usersErr(r.data.error||"Couldn't delete that account"); return; }
+      toast("User deleted","ok"); await loadUsersPanel(); loadTeam(true);
+    }));
+    const add=document.getElementById("unew-add");
+    if(add) add.onclick=()=>act(async()=>{
+      const email=(document.getElementById("unew-email").value||"").trim();
+      const name=(document.getElementById("unew-name").value||"").trim();
+      const role=document.getElementById("unew-role").value;
+      if(!email){ usersErr("Enter an email address"); return; }
+      add.disabled=true;
+      const r=await window.boardApi("user_create",{email:email,name:name,role:role});
+      add.disabled=false;
+      if(!r.ok){ usersErr(r.data.error||"Couldn't add that person"); return; }
+      USERS_NOTE=tempNote(r.data.user, r.data.tempPassword);
+      toast("User added","ok"); await loadUsersPanel(); loadTeam(true);
+    });
+  }
+  // ----- Activity Logs page (the audit log: detailed history, SUPER ADMIN only, opened from the report) -----
   function logRowsHtml(filterWho){
     const rows=ACTIVITY.filter(a=>!filterWho||filterWho==="all"||a.by===filterWho);
     if(!rows.length) return '<div class="empty">No activity recorded yet.</div>';
@@ -1682,8 +1924,7 @@
   function openActivityLogs(){
     var ex=document.getElementById("logsmodal"); if(ex) ex.remove();
     const me=(window.boardUser&&window.boardUser())||"";
-    const admin=(window.boardRole&&window.boardRole())==="admin";
-    if(!admin) return; // admin only
+    if(!window.boardIsSuperAdmin||!window.boardIsSuperAdmin()) return; // the audit log: super admin only
     const people=[...new Set(ACTIVITY.map(a=>a.by))].filter(Boolean).sort();
     const cur=state.logsWho||"all";
     const m=document.createElement("div"); m.id="logsmodal";
@@ -1810,7 +2051,8 @@
 
   function reportHtml(){
     const key=state.reportPeriod||"month", R=periodRange(key);
-    const admin=(window.boardRole&&window.boardRole())==="admin";
+    const admin=!!(window.boardIsAdmin&&window.boardIsAdmin());                     // admin or superadmin: the per-person filter
+    const canAudit=!!(window.boardIsSuperAdmin&&window.boardIsSuperAdmin());        // the audit log itself: super admin only
     const who = admin ? (state.reportWho||"all") : "all";
     const inR=(ds)=>ds&&ds>=R.start&&ds<=R.end;
     let closedT=TICKETS.filter(t=>t.closed&&inR(t.target));
@@ -1821,7 +2063,7 @@
         ACTIVITY.slice().sort((a,b)=>(Date.parse(b.ts)||0)-(Date.parse(a.ts)||0)).forEach(a=>{ if(a.action==="Status changed to Closed"){ const k=ak(a); if(!(k in cb)) cb[k]=a.by; } });
         closedT=closedT.filter(t=>{ for(const k of ["#"+t.id,(t.subject||"")+"@@"+(t.hotel||""),(t.subject||"")+"@@"]) if(k in cb) return cb[k]===who; return false; });
       }
-      const logsBtnC = admin ? '<button class="viewlogs-top" data-viewlogs="1" title="Open the detailed activity logs">📋 View Activity Logs</button>' : '';
+      const logsBtnC = canAudit ? '<button class="viewlogs-top" data-viewlogs="1" title="Open the audit log — every change, who made it and when">📋 View Activity Logs</button>' : '';
       return '<div class="panel"><div class="panel-h reportpanel-h" data-reporttoggle="1"><span class="chev">▸</span>📊<h2>Completed report</h2><span class="count" style="background:#16a34a">'+closedT.length+'</span><span class="hint">'+esc(R.label)+' · '+R.start+' → '+R.end+'</span>'+logsBtnC+'</div></div>';
     }
     // OTA-listing tasks don't count one by one: a property counts as ONE completion only when
@@ -1938,7 +2180,7 @@
     const periods=[["today","Today"],["yesterday","Yesterday"],["week","This week"],["lastweek","Last week"],["month","This month"],["lastmonth","Last month"],["custom","Custom"]];
     const people=[...new Set(ACTIVITY.map(a=>a.by))].filter(Boolean).sort();
     const whoTabs = admin ? [["all","All"]].concat(people.map(p=>[p,p])) : [];
-    const logsBtn = admin ? '<button class="viewlogs-top" data-viewlogs="1" title="Open the detailed activity logs">📋 View Activity Logs</button>' : '';
+    const logsBtn = canAudit ? '<button class="viewlogs-top" data-viewlogs="1" title="Open the audit log — every change, who made it and when">📋 View Activity Logs</button>' : '';
     let h='<div class="panel"><div class="panel-h reportpanel-h" data-reporttoggle="1"><span class="chev">'+(openP?'▾':'▸')+'</span>📊<h2>Completed report</h2><span class="count" style="background:#16a34a">'+closedT.length+'</span><span class="hint">'+esc(R.label)+' · '+R.start+' → '+R.end+'</span>'+logsBtn+'</div>';
     if(openP){
       h+='<div class="panel-b"><div class="repchips">'+periods.map(p=>'<span class="chip'+(key===p[0]?' on':'')+'" data-report="'+p[0]+'">'+p[1]+'</span>').join("")+'</div>';
@@ -2127,7 +2369,7 @@
     return (stage||be)?'<div class="ps-hsinfo">'+stage+be+'</div>':'';
   }
   function propertyServicesHtml(){
-    if((window.boardRole&&window.boardRole())!=="admin") return "";
+    if(!window.boardIsAdmin||!window.boardIsAdmin()) return "";
     const open=state.psOpen===true;
     let h='<div class="panel" id="ps-panel"><div class="panel-h sec-h" data-psvctoggle="1"><span class="chev">'+(open?'▾':'▸')+'</span>🏨<h2>Property services</h2><span class="count" style="background:#4f46e5">'+(propsLoaded?PROPS.length:'·')+'</span><span class="hint">Revenue management &amp; Google ARI · admin only</span></div>';
     if(open){
@@ -2512,7 +2754,7 @@
   const content=document.getElementById("content");
   content.addEventListener("focusin",e=>{ if(e.target.matches&&e.target.matches("select,input,textarea")) editing=true; });
   content.addEventListener("focusout",()=>{ setTimeout(()=>{editing=false;},300); });
-  setInterval(()=>{ if(savingCount>0||editing||document.hidden) return; load(true); }, 30000);
+  setInterval(()=>{ if(savingCount>0||editing||document.hidden||document.getElementById("gate")) return; load(true); }, 30000);
   loadTeam();
   load();
 })();

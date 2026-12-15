@@ -1,33 +1,50 @@
-// Board logins, shared by api/hs.js and api/report.js.
-// Users come from BOARD_USERS (JSON: [{"name","pass","role"}]); BOARD_PASSCODE stays a fallback for the
-// "Raj" login so existing links keep working.
+// Roles and identity shapes. Pure helpers, no I/O — the user directory itself lives in Postgres
+// (see api/_db.js and api/_auth.js).
 //
-// EXTRA_USERS are added without touching BOARD_USERS: each one's passcode lives in its own environment
-// variable (passEnv), and it gets the same role as an existing user (sameAs), read at login — so a new
-// person can be set up without anyone needing to see or rewrite the other passcodes.
-const EXTRA_USERS = [
-  { name: "Shubham Shiraguppi", passEnv: "BOARD_PASS_SHUBHAM_SHIRAGUPPI", sameAs: "Shubham" },
-  { name: "Shivendu Gaur", passEnv: "BOARD_PASS_SHIVENDU_GAUR", sameAs: "Shubham" },
-];
+// ---- Roles, least to most ----
+//   member      the board itself: tickets, tasks, prerequisites, notes. Sees only their OWN activity.
+//   admin       everything a member can do, plus Property services, the full activity feed,
+//               OTA attribution and deal property history.
+//   superadmin  everything an admin can do, plus the three things reserved to this tier:
+//                 1. deleting notes (archive_note)
+//                 2. the audit log  (who.html / api/report.js)
+//                 3. managing users (api/auth.js)
+//
+// Always test with isAdmin() for "admin or above" and isSuperAdmin() for the reserved operations.
+// Never compare role strings directly (role === "admin"): that would leave a superadmin with LESS
+// access than an admin, which is the one thing this tier must never do.
 
-// Forgiving compare: ignore case, spaces, and dash style so shared/"smart-dashed"
-// or auto-capitalized passcodes still match.
-const normPass = (s) => String(s || "").toLowerCase().replace(/[\s\-‐-―−]/g, "");
+const ROLES = ["member", "admin", "superadmin"];
+const RANK = { member: 1, admin: 2, superadmin: 3 };
 
-function boardUsers() {
-  let list = [];
-  try { list = JSON.parse(process.env.BOARD_USERS || "[]"); } catch (e) { list = []; }
-  if (!Array.isArray(list)) list = [];
-  const single = process.env.BOARD_PASSCODE || "";
-  if (single && !list.some((u) => u && normPass(u.pass) === normPass(single))) list.push({ name: "Raj", pass: single, role: "admin" });
-  EXTRA_USERS.forEach((x) => {
-    const pass = process.env[x.passEnv] || "";
-    if (!pass || list.some((u) => u && u.name === x.name)) return;               // not set up yet, or already in BOARD_USERS
-    if (list.some((u) => u && normPass(u.pass) === normPass(pass))) return;      // never share a passcode with someone else
-    const tmpl = list.find((u) => u && u.name === x.sameAs) || {};
-    list.push({ name: x.name, pass: pass, role: tmpl.role || "member" });
-  });
-  return list;
+// Anything unrecognised is a member: a typo must never grant access.
+// Accepts "super admin", "Super-Admin", "SUPERADMIN" and the like.
+const normRole = (r) => {
+  const x = String(r == null ? "" : r).toLowerCase().replace(/[\s._-]/g, "");
+  return x === "superadmin" ? "superadmin" : x === "admin" ? "admin" : "member";
+};
+const isAdmin = (r) => RANK[normRole(r)] >= RANK.admin;        // admin OR superadmin
+const isSuperAdmin = (r) => normRole(r) === "superadmin";
+
+// Emails are the login name, so they are compared lowercased and trimmed everywhere.
+const normEmail = (e) => String(e == null ? "" : e).trim().toLowerCase();
+// Deliberately permissive — this rejects obvious nonsense, not unusual-but-valid addresses.
+const looksLikeEmail = (e) => /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(normEmail(e));
+
+// What the browser is allowed to know about a user. Never includes pass_hash.
+function publicUser(row) {
+  if (!row) return null;
+  return {
+    id: String(row.id),
+    email: normEmail(row.email),
+    name: row.name || "",
+    role: normRole(row.role),
+    mustChange: !!row.must_change,
+    active: !!row.active,
+    createdAt: row.created_at || null,
+    createdBy: row.created_by || "",
+    lastLoginAt: row.last_login_at || null,
+  };
 }
 
-module.exports = { boardUsers, normPass };
+module.exports = { ROLES, RANK, normRole, isAdmin, isSuperAdmin, normEmail, looksLikeEmail, publicUser };

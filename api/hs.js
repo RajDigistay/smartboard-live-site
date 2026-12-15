@@ -10,13 +10,22 @@
 //   get_crm_objects    -> ticket batch read (description content)
 //   manage_crm_objects -> PATCH updates + create-with-association (tasks/notes)
 //
-// Auth: every request must carry the shared passcode in the x-board-pass header
-// (matched against BOARD_PASSCODE). The HubSpot token never reaches the browser.
+// Auth: every request must carry a session token in the Authorization: Bearer header, issued by
+// POST /api/auth when someone signs in with their email and password (see api/_auth.js). The
+// password itself is sent once, at sign-in, and never reaches this function. The HubSpot token
+// never reaches the browser.
+// The signed-in account also decides the role (member / admin / superadmin), so every gate below is
+// enforced here on the server — the browser's own role is only used to hide what it can't use.
 
 const HS_BASE = "https://api.hubapi.com";
 const OWNER = "165370772"; // Raj Kumar — portal 242531638 (na2)
+// Roles: member < admin < superadmin (see api/_users.js). roleIsAdmin() means "admin or above" and gates
+// everything an admin could already do; roleIsSuperAdmin() gates the operations reserved to the top
+// tier — deleting notes (archive_note), the audit log (api/report.js) and managing users (api/auth.js).
+const auth = require("./_auth");
+const { isAdmin: roleIsAdmin, isSuperAdmin: roleIsSuperAdmin, normRole } = auth;
 // Bump together with BUILD in index.html: open boards that run older code reload themselves.
-const BUILD = "2026-12-15a";
+const BUILD = "2026-12-15c";
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
@@ -24,22 +33,28 @@ module.exports = async (req, res) => {
     return;
   }
 
-  // ---- passcode gate (multi-user) ----
-  // Board logins (BOARD_USERS, BOARD_PASSCODE and extra users) — see api/_users.js.
-  const { boardUsers, normPass } = require("./_users");
-  const users = boardUsers();
-  if (!users.length) {
-    res.status(500).json({ isError: true, content: [{ type: "text", text: "Server misconfigured: no board users (set BOARD_USERS or BOARD_PASSCODE)." }] });
+  // ---- session gate ----
+  // Who is calling is decided entirely by the signed token; the browser is never asked to assert it.
+  let who;
+  try { who = await auth.authenticate(req); }
+  catch (e) {
+    const msg = e && e.noDb
+      ? "No database attached yet — add a Postgres store to this Vercel project."
+      : "Sign-in is temporarily unavailable: " + ((e && e.message) || String(e));
+    res.status(500).json({ isError: true, content: [{ type: "text", text: msg }] });
     return;
   }
-  const pass = req.headers["x-board-pass"] || "";
-  const actor = users.find((u) => u && u.pass && normPass(u.pass) === normPass(pass));
-  if (!actor) {
-    res.status(401).json({ isError: true, content: [{ type: "text", text: "Unauthorized" }] });
+  if (!who.ok) {
+    res.status(who.status).json({ isError: true, content: [{ type: "text", text: who.error }] });
     return;
   }
-  const actorName = actor.name || "User";
-  const actorRole = actor.role || "member";
+  const actorName = who.actor.name || who.actor.email || "User";
+  const actorRole = who.actor.role;
+  // Someone still on a one-time password can't touch the CRM until they've set their own.
+  if (who.actor.mustChange) {
+    res.status(403).json({ isError: true, mustChange: true, content: [{ type: "text", text: "Set a new password before continuing" }] });
+    return;
+  }
 
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch (e) { body = {}; } }
@@ -47,9 +62,10 @@ module.exports = async (req, res) => {
   const tool = String(body.tool || "");
   const args = body.args || {};
 
-  // Passcode-only check used by the gate — returns which user this passcode is.
+  // Cheap checks the board makes on a timer: which code version the server is on, and whether this
+  // session is still good (the answer also refreshes the name/role shown in the header).
   if (tool === "build") { res.status(200).json({ structuredContent: { build: BUILD } }); return; }
-  if (tool === "ping") { res.status(200).json({ ok: true, user: actorName, role: actorRole }); return; }
+  if (tool === "ping") { res.status(200).json({ ok: true, user: actorName, role: actorRole, email: who.actor.email }); return; }
 
   const token = process.env.HUBSPOT_TOKEN || "";
   if (!token) {
@@ -85,7 +101,7 @@ module.exports = async (req, res) => {
     else if (tool.endsWith("ota_complete")) out = await handleOtaComplete(token, args, actorName);
     else if (tool.endsWith("ota_notes")) out = await handleOtaNotes(token, args);
     else if (tool.endsWith("add_ticket_note")) out = await handleAddTicketNote(token, args, actorName);
-    else if (tool.endsWith("team_list")) { await ensureOwnerProp(token).then(() => syncOwnerOptions(token)).catch(() => {}); out = { structuredContent: { team: teamNames(), ownerField: ownerFieldStatus } }; }
+    else if (tool.endsWith("team_list")) { await ensureOwnerProp(token).then(() => syncOwnerOptions(token)).catch(() => {}); out = { structuredContent: { team: await teamNames(), ownerField: ownerFieldStatus } }; }
     else if (tool.endsWith("set_owner")) out = await handleSetOwner(token, args, actorName);
     else if (tool.endsWith("prereq_template_add")) out = await handlePrereqTemplateAdd(token, args);
     else if (tool.endsWith("prereq_template_remove")) out = await handlePrereqTemplateRemove(token, args);
@@ -93,7 +109,7 @@ module.exports = async (req, res) => {
     else if (tool.endsWith("prereq_remove")) out = await handlePrereqRemove(token, args);
     else if (tool.endsWith("prereq_sync")) out = await handlePrereqSync(token);
     else if (tool.endsWith("list_users")) out = { structuredContent: { users: await hubspotUsers(token) } };
-    else if (tool.endsWith("archive_note")) out = await handleArchiveNote(token, args);
+    else if (tool.endsWith("archive_note")) out = await handleArchiveNote(token, args, actorRole);
     else if (tool.endsWith("ota_events")) out = await handleOtaEvents(token, args);
     else out = { isError: true, content: [{ type: "text", text: "Unknown tool: " + tool }] };
 
@@ -182,7 +198,7 @@ const ensureBoardTicketProps = (token) => Promise.all([ensureOwnerProp(token).th
 const OWNER_UNASSIGNED = "__unassigned";
 let ownerOptsSig = "", ownerOptsFailAt = 0, ownerFieldStatus = { type: "", error: "" };
 async function syncOwnerOptions(token) {
-  const want = teamNames();
+  const want = await teamNames();
   if (ownerOptsSig === want.join("|")) return;
   if (ownerOptsFailAt && Date.now() - ownerOptsFailAt < 600000) return;   // HubSpot refused recently: retry in 10 min
   try {
@@ -321,16 +337,21 @@ async function handlePrereqSync(token) {
   })();
   try { return await prereqSyncing; } finally { prereqSyncing = null; }
 }
-function teamNames() {
-  const seen = new Set(); const out = [];
-  require("./_users").boardUsers().forEach((u) => { const nm = u && String(u.name || "").trim(); if (nm && !seen.has(nm)) { seen.add(nm); out.push(nm); } });
-  return out;
+// The board's team list (the ticket Owner dropdown) is every active account in the user directory,
+// so adding someone in the Users panel is all it takes for them to be assignable. Cached briefly
+// so a board refresh doesn't query the directory once per ticket write.
+let _team = { at: 0, names: [] };
+async function teamNames() {
+  if (_team.at && Date.now() - _team.at < 30000) return _team.names;
+  try { _team = { at: Date.now(), names: await auth.activeUserNames() }; }
+  catch (e) { /* directory briefly unreachable: keep using the last list */ }
+  return _team.names;
 }
 async function handleSetOwner(token, args, actor) {
   const ticketId = String((args && args.ticketId) || "");
   const name = String((args && args.name) || "").trim();
   if (!ticketId) return { isError: true, content: [{ type: "text", text: "Missing ticketId" }] };
-  if (name && teamNames().indexOf(name) < 0) return { structuredContent: { ok: false, message: "Not a board team member: " + name } };
+  if (name && (await teamNames()).indexOf(name) < 0) return { structuredContent: { ok: false, message: "Not a board team member: " + name } };
   try {
     await ensureOwnerProp(token);
     ownerOptsSig = ""; ownerOptsFailAt = 0; await syncOwnerOptions(token);
@@ -690,11 +711,11 @@ async function handleBackfillTicket(token, args, actor) {
 }
 
 // Activity feed: reads recent board notes and parses the [SB] trail → who did what, when.
-// RBAC (enforced server-side, not just the UI): admins see everyone's activity;
+// RBAC (enforced server-side, not just the UI): admins and superadmins see everyone's activity;
 // members see ONLY their own — they never receive anyone else's actions.
 const NOTE_DEAL = new Map();   // activity note id -> property (deal) name, for entries without a ticket id
 async function handleActivity(token, args, actorName, role) {
-  const isAdmin = String(role || "").toLowerCase() === "admin";
+  const isAdmin = roleIsAdmin(role);                       // admin or superadmin: the whole team's activity
   const me = String(actorName || "").trim().toLowerCase();
   // Members: fetch more rows so their own actions aren't crowded out before filtering.
   // Admins: page through up to 500 so the report's person filter covers longer periods.
@@ -746,7 +767,7 @@ async function handleActivity(token, args, actorName, role) {
     } catch (e) { /* leave unresolved; retried on the next load */ }
   }
   activity.forEach((a) => { if (!a.id) a.deal = NOTE_DEAL.get(a._nid) || ""; delete a._nid; });
-  return { structuredContent: { activity: (isAdmin ? activity : activity.slice(0, 40)), role: (isAdmin ? "admin" : "member") } };
+  return { structuredContent: { activity: (isAdmin ? activity : activity.slice(0, 40)), role: normRole(role) } };
 }
 
 // Rule: add "On-Hold from owner" to the deal's Launch Pending Reasons (multi-select),
@@ -785,7 +806,7 @@ async function ensureServicesProp(token) {
   return { created: true };
 }
 async function handleServicesInit(token, role) {
-  if (role !== "admin") return { isError: true, content: [{ type: "text", text: "Admin only" }] };
+  if (!roleIsAdmin(role)) return { isError: true, content: [{ type: "text", text: "Admin only" }] };
   try { const r = await ensureServicesProp(token); return { structuredContent: { ok: true, created: !!r.created } }; }
   catch (e) { return { structuredContent: { ok: false, message: (e && e.message) || String(e), status: e && e.status } }; }
 }
@@ -819,7 +840,7 @@ async function dealStageLabels(token) {
   return map;
 }
 async function handleServicesList(token, role) {
-  if (role !== "admin") return { isError: true, content: [{ type: "text", text: "Admin only" }] };
+  if (!roleIsAdmin(role)) return { isError: true, content: [{ type: "text", text: "Admin only" }] };
   const [tickets, pipelineIds, stages] = await Promise.all([
     fetchOwnerTickets(token),
     searchAllDeals(token, [
@@ -854,7 +875,7 @@ async function handleServicesList(token, role) {
   return { structuredContent: { properties: out, counts: { total: out.length, requested: dealIds.length, amPipeline: fromPipeline.size, fromTickets: fromTickets.size } } };
 }
 async function handleServicesSave(token, role, args) {
-  if (role !== "admin") return { isError: true, content: [{ type: "text", text: "Admin only" }] };
+  if (!roleIsAdmin(role)) return { isError: true, content: [{ type: "text", text: "Admin only" }] };
   const dealId = String((args && args.dealId) || "");
   if (!dealId) return { isError: true, content: [{ type: "text", text: "Missing dealId" }] };
   const svc = (args && args.svc) || {};
@@ -877,7 +898,7 @@ async function readSvc(token, dealId) {
 // Google ARI day plan for one property (admin): add to / remove from the plan, and mark the day it was
 // finished. Stored with the property as svc.plan = {day, by, at, doneDay}; applied to the latest stored data.
 async function handlePsPlan(token, role, args, actor) {
-  if (role !== "admin") return { isError: true, content: [{ type: "text", text: "Admin only" }] };
+  if (!roleIsAdmin(role)) return { isError: true, content: [{ type: "text", text: "Admin only" }] };
   const dealId = String((args && args.dealId) || "");
   const action = String((args && args.action) || "");
   const day = String((args && args.day) || "");
@@ -897,7 +918,7 @@ async function handlePsPlan(token, role, args, actor) {
 
 // Push a Property-services note (pre-composed HTML) onto the hotelier's deal record.
 async function handleServicesPush(token, role, args) {
-  if (role !== "admin") return { isError: true, content: [{ type: "text", text: "Admin only" }] };
+  if (!roleIsAdmin(role)) return { isError: true, content: [{ type: "text", text: "Admin only" }] };
   const dealId = String((args && args.dealId) || "");
   const body = String((args && args.body) || "");
   if (!dealId || !body) return { isError: true, content: [{ type: "text", text: "Missing dealId or body" }] };
@@ -916,7 +937,7 @@ async function handleServicesPush(token, role, args) {
 
 // Read a deal property's value history (for recovery).
 async function handlePropHistory(token, role, args) {
-  if (role !== "admin") return { isError: true, content: [{ type: "text", text: "Admin only" }] };
+  if (!roleIsAdmin(role)) return { isError: true, content: [{ type: "text", text: "Admin only" }] };
   const dealId = String((args && args.dealId) || "");
   const prop = String((args && args.prop) || "smartboard_services");
   const j = await hs(token, "GET", "/crm/v3/objects/deals/" + dealId + "?propertiesWithHistory=" + encodeURIComponent(prop));
@@ -961,7 +982,7 @@ async function handleOtaState(token, args) {
   }
   return { structuredContent: { ota: map } };
 }
-// OTA stage writes. The SERVER stamps who (the passcode's user) and when, and every write is applied
+// OTA stage writes. The SERVER stamps who (the signed-in user) and when, and every write is applied
 // to the latest stored state — never a browser's possibly stale copy — so a tick can't lose its name
 // and one person's save can't wipe another person's ticks.
 const OTA_STAGES = ["shell", "qc", "live", "integrated"];
@@ -1040,7 +1061,7 @@ async function handleOtaSave(token, args, actor) {
 // Admin-only: put names on stage ticks made before names were recorded ([{taskId, stage, by, at?}];
 // by "" removes a name). Applies only to stages that are ticked in the stored state.
 async function handleOtaAttr(token, args, role) {
-  if (String(role || "").toLowerCase() !== "admin") return { isError: true, content: [{ type: "text", text: "Admins only" }] };
+  if (!roleIsAdmin(role)) return { isError: true, content: [{ type: "text", text: "Admins only" }] };
   const ticketId = String((args && args.ticketId) || "");
   const entries = Array.isArray(args && args.entries) ? args.entries : [];
   if (!ticketId || !entries.length) return { isError: true, content: [{ type: "text", text: "Missing ticketId or entries" }] };
@@ -1179,8 +1200,11 @@ async function handleOtaEvents(token, args) {
   return { structuredContent: { events: out } };
 }
 
-// Archive (delete) a single note by id.
-async function handleArchiveNote(token, args) {
+// Archive (delete) a single note by id. SUPERADMIN ONLY: board notes carry the activity log and the
+// audit trail, so deleting one erases history — that is reserved to the top tier, admins included.
+// (Recoverable in HubSpot for 90 days.)
+async function handleArchiveNote(token, args, role) {
+  if (!roleIsSuperAdmin(role)) return { isError: true, content: [{ type: "text", text: "Deleting notes is restricted to the super admin" }] };
   const noteId = String((args && args.noteId) || "");
   if (!noteId) return { isError: true, content: [{ type: "text", text: "Missing noteId" }] };
   try { await hs(token, "DELETE", "/crm/v3/objects/notes/" + noteId); return { structuredContent: { ok: true } }; }

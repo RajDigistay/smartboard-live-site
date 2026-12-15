@@ -1,15 +1,20 @@
-// Admin-only, read-only "who did what" report for one day. Same passcode check as api/hs.js;
-// the HubSpot token stays on the server. Used by who.html.
+// The audit log: a read-only "who did what" report for one day. SUPERADMIN ONLY — this is the record of
+// what everyone on the board did, so it sits with the top tier rather than with every admin.
+// Same session check as api/hs.js, then super-admin only. Used by who.html.
 const whoDidWhat = require("./_who");
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") { res.status(405).json({ error: "POST only" }); return; }
-  const { boardUsers, normPass } = require("./_users");
-  const list = boardUsers();
-  const pass = req.headers["x-board-pass"] || "";
-  const actor = list.find((u) => u && u.pass && normPass(u.pass) === normPass(pass));
-  if (!actor) { res.status(401).json({ error: "Unauthorized" }); return; }
-  if (String(actor.role || "").toLowerCase() !== "admin") { res.status(403).json({ error: "Admins only" }); return; }
+  const auth = require("./_auth");
+  let who;
+  try { who = await auth.authenticate(req); }
+  catch (e) {
+    res.status(500).json({ error: e && e.noDb ? "No database attached yet — add a Postgres store to this Vercel project." : "Sign-in is temporarily unavailable" });
+    return;
+  }
+  if (!who.ok) { res.status(who.status).json({ error: who.error }); return; }
+  if (who.actor.mustChange) { res.status(403).json({ error: "Set a new password before continuing", mustChange: true }); return; }
+  if (!auth.isSuperAdmin(who.actor.role)) { res.status(403).json({ error: "The audit log is restricted to the super admin" }); return; }
 
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch (e) { body = {}; } }

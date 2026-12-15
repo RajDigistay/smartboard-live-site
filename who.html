@@ -41,10 +41,9 @@
 <body>
 <div class="wrap">
   <h1>Who did what</h1>
-  <p class="sub">Every change on the Smart Board tickets for one day (IST), with who made it and how that's known. Admins only, read-only.</p>
+  <p class="sub">Every change on the Smart Board tickets for one day (IST), with who made it and how that's known. Super admin only, read-only.</p>
   <div class="bar">
     <label>Day <input type="date" id="day"></label>
-    <label id="passwrap" style="display:none">Passcode <input type="password" id="pass" autocomplete="off"></label>
     <button id="run">Show report</button>
     <button class="sec" id="dl" style="display:none">Download JSON</button>
   </div>
@@ -56,10 +55,11 @@
   var PRI={HIGH:"High",MEDIUM:"Medium",LOW:"Low",URGENT:"Urgent"};
   var last=null;
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-  function getPass(){try{return localStorage.getItem("smartboard.pass")||"";}catch(e){return "";}}
+  // Signed in on the board; this page reuses that session token.
+  function getTok(){try{return localStorage.getItem("smartboard.token")||"";}catch(e){return "";}}
   var d=new Date(); d.setDate(d.getDate()-1);
   document.getElementById("day").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-  if(!getPass()) document.getElementById("passwrap").style.display="";
+  if(!getTok()) document.getElementById("out").innerHTML='<span class="err">Open the <a href="/" style="text-decoration:underline">Smart Board</a> and sign in first, then come back.</span>';
   function val(c,v){
     if(v==null||v==="") return "—";
     if(c.fieldKey==="hs_pipeline_stage") return STAGE[v]||v;
@@ -98,15 +98,15 @@
   }
   document.getElementById("run").onclick=function(){
     var out=document.getElementById("out"), day=document.getElementById("day").value;
-    var pass=getPass()||document.getElementById("pass").value;
+    var tok=getTok();
     if(!day){ out.innerHTML='<span class="err">Pick a day.</span>'; return; }
-    if(!pass){ out.innerHTML='<span class="err">Enter the board passcode.</span>'; return; }
+    if(!tok){ out.innerHTML='<span class="err">Open the <a href="/" style="text-decoration:underline">Smart Board</a> and sign in first, then come back.</span>'; return; }
     out.className="msg"; out.textContent="Reading HubSpot history… this can take up to a minute.";
-    fetch("/api/report",{method:"POST",headers:{"content-type":"application/json","x-board-pass":pass},body:JSON.stringify({day:day})})
+    fetch("/api/report",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+tok},body:JSON.stringify({day:day})})
       .then(function(r){ return r.json().then(function(j){ return {s:r.status,j:j}; }); })
       .then(function(x){
-        if(x.s===401){ out.innerHTML='<span class="err">Wrong passcode.</span>'; document.getElementById("passwrap").style.display=""; return; }
-        if(x.s===403){ out.innerHTML='<span class="err">This report is for admins only.</span>'; return; }
+        if(x.s===401){ out.innerHTML='<span class="err">Your session has expired — sign in again on the <a href="/" style="text-decoration:underline">Smart Board</a>.</span>'; return; }
+        if(x.s===403){ out.innerHTML='<span class="err">The audit log is restricted to the super admin.</span>'; return; }
         if(x.j.error){ out.innerHTML='<span class="err">'+esc(x.j.error)+'</span>'; return; }
         last=x.j; out.className=""; out.innerHTML=render(x.j); document.getElementById("dl").style.display="";
       })
