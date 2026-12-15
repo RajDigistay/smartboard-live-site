@@ -25,16 +25,18 @@ needs no card, and Neon does not bill overages — the user list is kilobytes.
 
 | Name | Value |
 | --- | --- |
-| `BOOTSTRAP_SUPERADMIN_EMAIL` | the super admin's email |
+| `BOOTSTRAP_SUPERADMIN_EMAIL` | the super admin's email — the address they will actually type |
 | `BOOTSTRAP_SUPERADMIN_PASSWORD` | a long random password, used once |
 | `BOOTSTRAP_SUPERADMIN_NAME` | their display name |
 
 Leave every existing variable alone for now, `HUBSPOT_TOKEN` and the old
 `BOARD_PASS_*` included.
 
-These three only do anything **while no active super admin exists**. Once one
-does they stop working, so they are not a back door — and they are the way back
-in if everyone is ever locked out. Leave them in place.
+These three only do anything **while no active super admin row exists**. Once
+one does they stop working, so they are not a back door. Leave them in place —
+but read ["If the super admin is ever unreachable"](#if-the-super-admin-is-ever-unreachable)
+before relying on them as a recovery route, because the condition is stricter
+than "everyone is locked out".
 
 > Whoever types the bootstrap password knows it. Either let the super admin set
 > that field themselves, or have them change it as soon as step 3 lands (the
@@ -71,7 +73,10 @@ prompted, then **👥 Users** → add each person (email, name, role) → pass o
 one-time password shown once. See [README.md § 5](README.md#5-use-it).
 
 Use the display names people already have in the activity log, or old entries
-won't line up with new ones.
+won't line up with new ones. As of 2026-12-15 the board holds **Raj**,
+**Shubham**, **Shubham Shiraguppi** and **Shivendu Gaur** — note that the two
+Shubham spellings both exist, so check which one belongs to whom before adding
+them, and reuse that exact spelling.
 
 ## Step 5 — Delete the old passcode variables
 
