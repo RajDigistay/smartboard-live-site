@@ -23,7 +23,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Board — HubSpot Tickets</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
   :root{
     color-scheme: light;
@@ -78,10 +77,6 @@
   .panel-h .count{font-size:11px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:2px 8px;}
   .panel-h .hint{color:var(--faint);font-size:11.5px;margin-left:auto;font-weight:500}
   .panel-b{padding:4px 12px 12px;}
-  .grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;}
-  .chartbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;}
-  .chartbox h3{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
-  .canvas-h{position:relative;height:172px;}
 
   .row{content-visibility:auto;contain-intrinsic-size:auto 140px;display:flex;align-items:flex-start;gap:12px;padding:11px 10px;border-radius:12px;border:1px solid transparent;transition:background .1s,border-color .1s;}
   .row:hover{background:#f8fafc;border-color:var(--line2);}
@@ -237,7 +232,7 @@
   .addnote button{font:inherit;font-size:11.5px;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:8px;padding:7px 12px;cursor:pointer;}
   /* Widest first: these all match on a narrow screen, and the last one that matches wins. */
   @media(max-width:1080px){ .kpis{grid-template-columns:repeat(4,1fr)} }
-  @media(max-width:760px){ .kpis{grid-template-columns:repeat(3,1fr)} .grid2{grid-template-columns:1fr} .right{min-width:74px} }
+  @media(max-width:760px){ .kpis{grid-template-columns:repeat(3,1fr)} .right{min-width:74px} }
   @media(max-width:520px){ .kpis{grid-template-columns:repeat(2,1fr)} }
 
   /* Shared pending tasks view */
@@ -376,6 +371,21 @@
   .repwho-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--faint);margin-right:2px;}
   .viewlogs-top{font:inherit;font-size:11.5px;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:8px;padding:6px 11px;cursor:pointer;margin-left:10px;white-space:nowrap;}
   .viewlogs-top:hover{filter:brightness(1.07);}
+  #datemodal{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:24px 16px;}
+  .dm-card{background:var(--panel);border-radius:14px;width:min(460px,100%);box-shadow:0 24px 70px rgba(15,23,42,.35);overflow:hidden;}
+  .dm-h{padding:15px 18px 0;}
+  .dm-h h2{font-size:15px;margin:0 0 5px;}
+  .dm-what{font-size:12.5px;color:var(--muted);line-height:1.45;}
+  .dm-what b{color:var(--ink);}
+  .dm-b{padding:12px 18px 4px;}
+  .dm-b label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:800;margin-bottom:5px;}
+  .dm-b textarea{width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--panel);color:var(--ink);resize:vertical;min-height:72px;box-sizing:border-box;}
+  .dm-b textarea:focus{outline:none;border-color:var(--accent);}
+  .dm-err{font-size:12px;color:var(--red);margin-top:6px;min-height:16px;}
+  .dm-foot{display:flex;gap:8px;justify-content:flex-end;padding:4px 18px 16px;}
+  .dm-foot button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer;}
+  .dm-foot button:hover{border-color:var(--accent);}
+  .dm-foot button.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
   #logsmodal{position:fixed;inset:0;z-index:9998;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;}
   .logs-card{background:var(--panel);border-radius:16px;width:min(760px,100%);max-height:86vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden;}
   .logs-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 12px;border-bottom:1px solid var(--line);}
@@ -752,7 +762,7 @@
   };
   const PRI_ORDER=["URGENT","HIGH","MEDIUM","LOW","NONE"];
   // Must match BUILD in api/hs.js. When the server is newer, this open page reloads to pick up the new code.
-  const BUILD="2026-12-15f";
+  const BUILD="2026-12-15g";
   async function checkBuild(){
     try{
       const r=await window.cowork.callMcpTool("build",{});
@@ -835,7 +845,7 @@
 
   // ---------- state ----------
   const LS="smartboard.v2";
-  let state={quick:"open",pri:[],type:[],q:"",collapsed:{},openTasks:{},openDetails:{},openOta:{},taskPanelOpen:true,openTaskGroups:{},collapsedSec:{},reportOpen:true,reportPeriod:"month",reportRows:{},activityOpen:true,reportFrom:"",reportTo:"",reportWho:"all",logsWho:"all",psOpen:false,psSelected:"",psSearch:"",psFilter:"all",psNavCollapsed:false,ownerF:"all"};
+  let state={quick:"open",pri:[],type:[],q:"",collapsed:{},openTasks:{},openDetails:{},openOta:{},taskPanelOpen:true,openTaskGroups:{},reportOpen:true,reportPeriod:"month",reportRows:{},activityOpen:true,reportFrom:"",reportTo:"",reportWho:"all",logsWho:"all",psOpen:false,psSelected:"",psSearch:"",psFilter:"all",psNavCollapsed:false,ownerF:"all"};
   try{const s=JSON.parse(localStorage.getItem(LS));if(s)state=Object.assign(state,s);}catch(e){}
   function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
 
@@ -1088,10 +1098,60 @@
     try{ await doWrite(updateTicketArgs(t.id,{hs_ticket_priority: pri==="NONE"?"":pri})); toast("Priority → "+PRI[pri].label,"ok"); mirrorToDeal(t,"Priority changed to "+PRI[pri].label); }
     catch(e){ t.pri=old; recompute(t); render(); toast("Couldn't update priority: "+e.message,"err"); }
   }
+  function fmtDateFull(s){ if(!s) return ""; const p=s.split("-"); return MON[+p[1]-1]+" "+(+p[2])+", "+p[0]; }
+
+  // A due date that moves with no reason recorded is the change nobody can account for a month later,
+  // when the question is "why is this still open?". So it is the one field that does not save until
+  // the person says why, and the reason goes on the ticket as an ordinary note — which means it
+  // reaches HubSpot and the activity log by the same path as every other note.
+  // Nothing is written until this resolves: cancelling leaves the ticket exactly as it was.
+  function askDateReason(t,oldDate,newDate){
+    return new Promise(resolve=>{
+      const ex=document.getElementById("datemodal"); if(ex) ex.remove();
+      const name='<b>'+esc(t.subject||("#"+t.id))+'</b>';
+      const what = !newDate ? "Clearing the due date on "+name+(oldDate?" (was <b>"+esc(fmtDateFull(oldDate))+"</b>)":"")
+                 : !oldDate ? "Setting the due date on "+name+" to <b>"+esc(fmtDateFull(newDate))+"</b>"
+                 : "Moving the due date on "+name+" from <b>"+esc(fmtDateFull(oldDate))+"</b> to <b>"+esc(fmtDateFull(newDate))+"</b>";
+      const m=document.createElement("div"); m.id="datemodal";
+      m.innerHTML='<div class="dm-card"><div class="dm-h"><h2>Why is the date changing?</h2><div class="dm-what">'+what+'</div></div>'
+        +'<div class="dm-b"><label for="dmwhy">Reason — saved as a note on the ticket</label>'
+        +'<textarea id="dmwhy" placeholder="e.g. Customer asked to push this until after their audit"></textarea>'
+        +'<div class="dm-err" id="dmerr"></div></div>'
+        +'<div class="dm-foot"><button id="dmcancel">Cancel</button><button class="primary" id="dmok">Save date &amp; note</button></div></div>';
+      document.body.appendChild(m);
+      const box=m.querySelector("#dmwhy"), err=m.querySelector("#dmerr");
+      let done=false;
+      const finish=(v)=>{ if(done) return; done=true; m.remove(); resolve(v); };
+      const ok=()=>{ const v=box.value.trim();
+        if(v.length<3){ err.textContent="Please say why — this is what the note will carry."; box.focus(); return; }
+        finish(v); };
+      m.querySelector("#dmcancel").onclick=()=>finish(null);
+      m.querySelector("#dmok").onclick=ok;
+      m.onclick=(e)=>{ if(e.target===m) finish(null); };     // clicking the backdrop cancels
+      m.addEventListener("keydown",(e)=>{
+        if(e.key==="Escape"){ e.preventDefault(); finish(null); }
+        else if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); ok(); }
+      });
+      box.focus();
+    });
+  }
+  function dateChangeNote(oldDate,newDate,why){
+    const head = !newDate ? "Due date cleared"+(oldDate?" (was "+fmtDateFull(oldDate)+")":"")
+               : !oldDate ? "Due date set to "+fmtDateFull(newDate)
+               : "Due date moved from "+fmtDateFull(oldDate)+" to "+fmtDateFull(newDate);
+    return head+" — "+why;
+  }
   async function setTarget(t,date){
     const old=t.target; const val=date||null; if(val===old) return;
+    const why=await askDateReason(t,old,val);
+    if(why===null){ render(); return; }              // cancelled: put the field back as it was
     t.target=val; recompute(t); flashId=t.id; render();
-    try{ await doWrite(updateTicketArgs(t.id,{closed_date: date||""})); toast(date?("Target → "+fmtDate(date)):"Target date cleared","ok"); mirrorToDeal(t,date?("Target date set to "+fmtDate(date)):"Target date cleared"); }
+    try{
+      await doWrite(updateTicketArgs(t.id,{closed_date: date||""}));
+      toast(date?("Target → "+fmtDate(date)):"Target date cleared","ok");
+      mirrorToDeal(t,date?("Target date set to "+fmtDate(date)):"Target date cleared");
+      await addNote(t.id, dateChangeNote(old,val,why));
+    }
     catch(e){ t.target=old; recompute(t); render(); toast("Couldn't update date: "+e.message,"err"); }
   }
   async function toggleTask(t,task){
@@ -2522,7 +2582,6 @@
   function morphNode(x,y){
     if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName){ const n=fillSlots(y); x.replaceWith(n); if(n.nodeType===1) WIRE_ROOTS.push(n); return; }
     if(x.nodeType!==1){ if(x.nodeValue!==y.nodeValue) x.nodeValue=y.nodeValue; return; }
-    if(x.tagName==="CANVAS") return;                    // chart canvases are managed by drawCharts
     if(x.isEqualNode(y)){
       // Same markup, but fields inside may hold edits (typed text, ticks): reset them like a full redraw would.
       const xf=x.querySelectorAll("input,textarea,select");
@@ -2618,7 +2677,6 @@
     ROWSLOTS={}; ROWSLOT_N={}; WIRE_ROOTS=[];
     const C=document.getElementById("content"); const sy=window.scrollY;
     const _focus=captureFocus(C);
-    const open=TICKETS.filter(t=>!t.closed&&baseMatch(t));
     const counts={};
     Object.keys(QUICK).forEach(k=>{ counts[k]=TICKETS.filter(t=>baseMatch(t)&&QUICK[k](t)).length; });
     document.getElementById("sub").innerHTML='Owner <b>'+esc(ownerName)+'</b> · <b>'+TICKETS.length+'</b> tickets · '+counts.open+' open · edit any field below to update HubSpot';
@@ -2627,25 +2685,9 @@
 
     html+=filterBarHtml();
 
-    html+='<div class="grid2" style="margin-bottom:16px">'
-      +'<div class="chartbox"><h3>Open tickets by status</h3><div class="canvas-h"><canvas id="cStatus"></canvas></div></div>'
-      +'<div class="chartbox"><h3>Open tickets by priority</h3><div class="canvas-h"><canvas id="cPri"></canvas></div></div></div>';
-
     html+=reportHtml();
     html+=propertyServicesHtml();
     html+=taskMatrixHtml();
-
-    const actionable=TICKETS.filter(t=>t.actionable&&!t.closed&&(!state.q||passQ(t))&&(!state.pri.length||state.pri.indexOf(t.pri)>-1)&&(!state.type.length||state.type.indexOf(t.type)>-1)&&passOwner(t)).sort((a,b)=>b.score-a.score);
-    const dfOpen=!state.collapsedSec.dofirst;
-    html+='<div class="panel"><div class="panel-h sec-h" data-sec="dofirst"><span class="chev">'+(dfOpen?'▾':'▸')+'</span>⭐<h2>Do First — Actionable now</h2><span class="count">'+actionable.length+'</span><span class="hint">Ranked by priority, due date &amp; age</span></div>';
-    if(dfOpen){ html+='<div class="panel-b">'+(actionable.length?actionable.map((t,i)=>ticketRow(t,i+1)).join(""):'<div class="empty">Nothing actionable right now 🎉</div>')+'</div>'; }
-    html+='</div>';
-
-    const waiting=TICKETS.filter(t=>t.stage==="2"&&(!state.q||passQ(t))&&(!state.pri.length||state.pri.indexOf(t.pri)>-1)&&(!state.type.length||state.type.indexOf(t.type)>-1)&&passOwner(t)).sort((a,b)=>(b.age||0)-(a.age||0));
-    const waOpen=!state.collapsedSec.waiting;
-    html+='<div class="panel"><div class="panel-h sec-h" data-sec="waiting"><span class="chev">'+(waOpen?'▾':'▸')+'</span>⏳<h2>Follow up — Waiting on customer</h2><span class="count" style="background:#9333ea">'+waiting.length+'</span><span class="hint">Oldest first — nudge these</span></div>';
-    if(waOpen){ html+='<div class="panel-b">'+(waiting.length?waiting.map(t=>ticketRow(t,null)).join(""):'<div class="empty">No tickets waiting on customers.</div>')+'</div>'; }
-    html+='</div>';
 
     const filtered=TICKETS.filter(passFilters);
     html+='<div class="panel" id="ticketlist">'+activeFiltersHtml(filtered.length)+'<div class="panel-b">';
@@ -2664,7 +2706,7 @@
 
     morphInto(C,(degradedMsg?'<div class="notice">⚠ '+esc(degradedMsg)+'</div>':'')+html);
     document.getElementById("foot").innerHTML='Live two-way sync · edits save to HubSpot instantly · auto-refreshes every 30s (or click ↻ Reload) · "Due" = each ticket\'s Close/Target date';
-    wire(WIRE_ROOTS); drawCharts(open); renderUserChip();
+    wire(WIRE_ROOTS); renderUserChip();
     window.scrollTo(0,sy);
     restoreFocus(_focus, C);
     if(flashId){ const id=flashId; flashId=null; setTimeout(()=>{ const el=document.querySelector('.row[data-row="'+cssId(id)+'"]'); if(el) el.classList.remove("flash"); },1200); }
@@ -2752,35 +2794,6 @@
   }
 
   // ---------- charts ----------
-  let chS=null,chP=null,chSig="";
-  function drawCharts(open){
-    if(typeof Chart==="undefined") return;
-    const byS={}; open.forEach(t=>{byS[t.stage]=(byS[t.stage]||0)+1;});
-    const sL=[],sD=[],sC=[];
-    STAGE_ORDER.filter(s=>s!=="4").forEach(s=>{if(byS[s]){sL.push(STAGE[s].label);sD.push(byS[s]);sC.push(STAGE[s].color);}});
-    const byP={}; open.forEach(t=>{byP[t.pri]=(byP[t.pri]||0)+1;});
-    const pL=[],pD=[],pC=[];
-    PRI_ORDER.forEach(p=>{if(byP[p]){pL.push(PRI[p].label);pD.push(byP[p]);pC.push(PRI[p].color);}});
-    const opt={responsive:true,maintainAspectRatio:false,cutout:"62%",plugins:{legend:{position:"right",labels:{boxWidth:10,boxHeight:10,font:{size:11},padding:8,usePointStyle:true}}}};
-    const e1=document.getElementById("cStatus"),e2=document.getElementById("cPri");
-    // Re-use the existing charts: move their canvases into the freshly rendered page and only update
-    // them (without animation) when the numbers changed, instead of rebuilding both on every render.
-    const sig=JSON.stringify([sL,sD,pL,pD]);
-    if(chS&&chP&&e1&&e2){
-      if(e1!==chS.canvas) e1.replaceWith(chS.canvas);
-      if(e2!==chP.canvas) e2.replaceWith(chP.canvas);
-      if(sig!==chSig){
-        chS.data.labels=sL; chS.data.datasets[0].data=sD; chS.data.datasets[0].backgroundColor=sC;
-        chP.data.labels=pL; chP.data.datasets[0].data=pD; chP.data.datasets[0].backgroundColor=pC;
-        chS.update("none"); chP.update("none"); chSig=sig;
-      }
-      return;
-    }
-    if(chS)chS.destroy(); if(chP)chP.destroy(); chSig=sig;
-    if(e1)chS=new Chart(e1,{type:"doughnut",data:{labels:sL,datasets:[{data:sD,backgroundColor:sC,borderWidth:2,borderColor:"#fff"}]},options:opt});
-    if(e2)chP=new Chart(e2,{type:"doughnut",data:{labels:pL,datasets:[{data:pD,backgroundColor:pC,borderWidth:2,borderColor:"#fff"}]},options:opt});
-  }
-
   // ---------- events ----------
   function wire(roots){
     // roots = new/changed elements from the in-place update (unchanged elements keep their handlers).
@@ -2802,7 +2815,6 @@
     $$("[data-clearall]").forEach(el=>el.onclick=()=>{state.q="";state.pri=[];state.type=[];state.ownerF="all";state.quick="all";save();render();clearSearchBox();});
     $$("[data-gotofilters]").forEach(el=>el.onclick=()=>{const b=document.getElementById("filterbar");if(b)b.scrollIntoView({behavior:"smooth",block:"center"});});
     $$("[data-taskpanel]").forEach(el=>el.onclick=()=>{state.taskPanelOpen=!(state.taskPanelOpen!==false);save();render();});
-    $$("[data-sec]").forEach(el=>el.onclick=()=>{const k=el.dataset.sec;state.collapsedSec[k]=!state.collapsedSec[k];save();render();});
     $$("[data-reporttoggle]").forEach(el=>el.onclick=()=>{state.reportOpen=!(state.reportOpen!==false);save();render();if(state.reportOpen!==false){loadOtaNotes();loadOtaEvents();}});
     $$("[data-report]").forEach(el=>el.onclick=(e)=>{e.stopPropagation();state.reportPeriod=el.dataset.report;save();render();});
     $$("[data-repfrom]").forEach(el=>el.onchange=()=>{state.reportFrom=el.value;save();render();});
