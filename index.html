@@ -174,7 +174,6 @@
   .ota-donemsg{margin-top:7px;font-size:11px;color:#15803d;font-weight:700;display:flex;align-items:center;gap:6px;}
   .ota-donemsg .t{color:var(--faint);font-weight:600;}
 
-  .filters{display:flex;flex-direction:column;gap:10px;padding:14px 16px;}
   .search{display:flex;align-items:center;gap:9px;background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:9px 12px;}
   .search input{border:0;background:transparent;outline:none;flex:1;font-size:13.5px;color:var(--ink);}
   .search svg{color:var(--faint)}
@@ -183,8 +182,24 @@
   .chip{font-size:11.5px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--muted);padding:5px 11px;border-radius:999px;cursor:pointer;transition:.1s;}
   .chip:hover{border-color:var(--faint)}
   .chip.on{background:var(--ink);color:#fff;border-color:var(--ink);}
-  .topfilter{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 16px;}
-  .topfilter .lab{font-size:10.5px;color:var(--faint);font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-right:2px;}
+  /* One filter bar, directly under the cards. Everything that narrows the board lives here. */
+  .filterbar{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+    padding:12px 14px;display:flex;flex-direction:column;gap:9px;margin:2px 0 16px;}
+  .filterbar .lab{font-size:10.5px;color:var(--faint);font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-right:2px;}
+  .fbrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+  .fbrow .search{flex:1 1 240px;margin:0;}
+  /* At the list: a read-out of what is filtering it, where the results are. Each chip removes
+     only itself. These are not a second set of controls — the controls are up in the bar. */
+  .aflist{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);}
+  .afcount{font-size:12px;color:var(--muted);font-weight:700;margin-right:2px;}
+  .afchip{font-size:11.5px;font-weight:700;border:1px solid var(--accent-soft);background:var(--accent-soft);
+    color:var(--accent);padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;}
+  .afchip b{font-weight:800;opacity:.55;margin-left:3px;}
+  .afchip:hover b{opacity:1;}
+  .afclear{font-size:11.5px;font-weight:700;color:var(--red);cursor:pointer;padding:4px 6px;border-radius:7px;}
+  .afclear:hover{background:var(--red-soft);}
+  .afnone{font-size:12px;color:var(--faint);}
+  .aflink{font-size:11.5px;font-weight:700;color:var(--accent);cursor:pointer;margin-left:auto;}
   .chip.clearx{color:var(--red);border-color:#fecaca;}
 
   .group-h{display:flex;align-items:center;gap:9px;padding:14px 4px 6px;cursor:pointer;user-select:none;}
@@ -737,7 +752,7 @@
   };
   const PRI_ORDER=["URGENT","HIGH","MEDIUM","LOW","NONE"];
   // Must match BUILD in api/hs.js. When the server is newer, this open page reloads to pick up the new code.
-  const BUILD="2026-12-15e";
+  const BUILD="2026-12-15f";
   async function checkBuild(){
     try{
       const r=await window.cowork.callMcpTool("build",{});
@@ -1282,7 +1297,9 @@
   function esc(s){return (s==null?"":String(s)).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));}
   function passQ(t){const q=state.q.toLowerCase();return (t.subject||"").toLowerCase().indexOf(q)>-1||(t.hotel||"").toLowerCase().indexOf(q)>-1;}
   // KPI counts + charts reflect the Type filter (and search), so picking a type shows that type's priority/status breakdown.
-  function baseMatch(t){ return (!state.type.length||state.type.indexOf(t.type)>-1)&&(!state.q||passQ(t))&&passOwner(t); }
+  // Priority belongs here too: without it the cards counted every priority while the list below
+  // obeyed the filter, so the number on a card disagreed with the list it opened.
+  function baseMatch(t){ return (!state.type.length||state.type.indexOf(t.type)>-1)&&(!state.pri.length||state.pri.indexOf(t.pri)>-1)&&(!state.q||passQ(t))&&passOwner(t); }
   // Owner filter: "me" is whoever is logged in on this browser, so each person's choice shows their own tickets.
   function ownerFilterName(){ const f=state.ownerF||"all"; if(f==="me") return (window.boardUser&&window.boardUser())||""; return f; }
   function passOwner(t){
@@ -2455,24 +2472,43 @@
   }
   function morphChildren(a,b){
     const bs=Array.from(b.childNodes);
+    // Rows carry a key (__rk) so an existing row element is reused wherever it has moved to.
+    // Two rules matter here, and breaking either loses rows:
+    //  - the key map must stay in step when an element is re-identified, or it goes on pointing
+    //    at an element that has since become a different row;
+    //  - an element must never be taken over for a key it does not already hold, because it may
+    //    be a row that is still wanted further down the list. Build a new one instead.
+    // With both broken, switching filters dropped rows while the group heading still counted
+    // them — the list showed 5 under a heading that said 7.
     let keyed=null;
+    const keyMap=()=>{ if(!keyed){ keyed=new Map(); Array.from(a.children).forEach(c=>{ if(c.__rk) keyed.set(c.__rk,c); }); } return keyed; };
+    const claim=(el,k,hx)=>{ if(el.__rk&&keyed) keyed.delete(el.__rk); el.__rk=k; el.__rh=hx; if(keyed) keyed.set(k,el); };
+    const disown=(el)=>{ if(el&&el.nodeType===1&&el.__rk){ if(keyed) keyed.delete(el.__rk); el.__rk=null; el.__rh=null; } };
     for(let i=0;i<bs.length;i++){
       let x=a.childNodes[i]; const y=bs[i];
       if(isSlot(y)){
         const k=y.getAttribute("data-rowslot"), hx=ROWSLOTS[k];
-        if(!(x&&x.__rk===k)){   // the same row may sit elsewhere (a row was added / removed above it)
-          if(!keyed){ keyed=new Map(); Array.from(a.children).forEach(c=>{ if(c.__rk) keyed.set(c.__rk,c); }); }
-          const f=keyed.get(k); if(f&&f!==x){ a.insertBefore(f,x||null); x=f; }
+        const mine=keyMap().get(k);
+        if(mine){
+          if(mine!==x){ a.insertBefore(mine,x||null); x=mine; }   // the row moved: carry it to its new place
+          if(x.__rh===hx){ resetFields(x); continue; }            // unchanged row: nothing to do
+          const el=slotElement(k); morphNode(x,el); claim(x,k,hx);
+          continue;
         }
-        if(x&&x.__rk===k&&x.__rh===hx){ resetFields(x); continue; }   // unchanged row: nothing to do
-        const el=slotElement(k);
-        if(x&&x.nodeType===1&&x.nodeName===el.nodeName){ morphNode(x,el); x.__rk=k; x.__rh=hx; }
-        else if(x){ x.replaceWith(el); WIRE_ROOTS.push(el); }
-        else { a.appendChild(el); WIRE_ROOTS.push(el); }
+        const el=slotElement(k); claim(el,k,hx);                  // no element holds this key yet
+        if(x) a.insertBefore(el,x); else a.appendChild(el);
+        WIRE_ROOTS.push(el);
         continue;
       }
       if(!x){ const n=fillSlots(y); a.appendChild(n); if(n.nodeType===1) WIRE_ROOTS.push(n); }
-      else morphNode(x,y);
+      else {
+        // This position no longer holds a row. If the element there still carries a row's
+        // identity it will be mistaken for that row, up to date, the next time a slot lands
+        // here — and skipped. That is how "No tickets waiting on customers" used to survive
+        // alongside the tickets after a search was cleared.
+        disown(x);
+        morphNode(x,y);
+      }
     }
     while(a.childNodes.length>bs.length) a.removeChild(a.lastChild);
   }
@@ -2587,15 +2623,9 @@
     Object.keys(QUICK).forEach(k=>{ counts[k]=TICKETS.filter(t=>baseMatch(t)&&QUICK[k](t)).length; });
     document.getElementById("sub").innerHTML='Owner <b>'+esc(ownerName)+'</b> · <b>'+TICKETS.length+'</b> tickets · '+counts.open+' open · edit any field below to update HubSpot';
 
-    // Row one is "when is it due", row two is "where has it got to".
-    const tiles=[["overdue","Overdue"],["duetoday","Due today"],["duetomorrow","Due tomorrow"],["due7","Due ≤ 7 days"],["actionable","Actionable now"],
-                 ["inprogress","In progress"],["waitingus","Waiting on us"],["waiting","Waiting on customer"],["open","Open total"],["closed","Closed"]];
-    let html='<div class="kpis">'+tiles.map(a=>'<div class="kpi'+(state.quick===a[0]?' active':'')+'" data-k="'+a[0]+'"><div class="bar"></div><div class="n">'+counts[a[0]]+'</div><div class="l">'+a[1]+'</div></div>').join("")+'</div>';
+    let html='<div class="kpis">'+TILES.map(a=>'<div class="kpi'+(state.quick===a[0]?' active':'')+'" data-k="'+a[0]+'"><div class="bar"></div><div class="n">'+counts[a[0]]+'</div><div class="l">'+a[1]+'</div></div>').join("")+'</div>';
 
-    html+='<div class="topfilter"><span class="lab">Filter by type</span>'
-      + TYPE.map(k=>'<span class="chip'+(state.type.indexOf(k)>-1?' on':'')+'" data-type="'+esc(k)+'">'+esc(k)+'</span>').join("")
-      + (state.type.length?'<span class="chip clearx" data-typeclear="1">✕ clear</span>':'')
-      + '</div>';
+    html+=filterBarHtml();
 
     html+='<div class="grid2" style="margin-bottom:16px">'
       +'<div class="chartbox"><h3>Open tickets by status</h3><div class="canvas-h"><canvas id="cStatus"></canvas></div></div>'
@@ -2617,21 +2647,8 @@
     if(waOpen){ html+='<div class="panel-b">'+(waiting.length?waiting.map(t=>ticketRow(t,null)).join(""):'<div class="empty">No tickets waiting on customers.</div>')+'</div>'; }
     html+='</div>';
 
-    html+='<div class="panel" id="ticketlist"><div class="filters">'
-      +'<div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>'
-      +'<input id="q" placeholder="Search ticket or hotel…" value="'+esc(state.q)+'"></div>'
-      +'<div class="chips"><span class="lab">Show</span>'
-        + tiles.map(a=>'<span class="chip'+(state.quick===a[0]?' on':'')+'" data-quick="'+a[0]+'">'+a[1].replace(" total","")+'</span>').join("")
-        + '<span class="chip'+(state.quick==="all"?' on':'')+'" data-quick="all">All</span></div>'
-      +'<div class="chips"><span class="lab">Priority</span>'
-        + PRI_ORDER.map(k=>'<span class="chip'+(state.pri.indexOf(k)>-1?' on':'')+'" data-pri="'+k+'">'+PRI[k].label+'</span>').join("")
-      +'</div>'
-      +'<div class="chips"><span class="lab">Type</span>'
-        + TYPE.map(k=>'<span class="chip'+(state.type.indexOf(k)>-1?' on':'')+'" data-type="'+esc(k)+'">'+esc(k)+'</span>').join("")
-      +'</div>'+ownerFilterHtml()+'</div>';
-
     const filtered=TICKETS.filter(passFilters);
-    html+='<div class="panel-b">';
+    html+='<div class="panel" id="ticketlist">'+activeFiltersHtml(filtered.length)+'<div class="panel-b">';
     let any=false;
     STAGE_ORDER.forEach(sid=>{
       const items=filtered.filter(t=>t.stage===sid).sort((a,b)=>b.score-a.score);
@@ -2657,6 +2674,12 @@
   // One definition per card, used BOTH for the number on the card and for the filtering it does,
   // so the count and the list it opens can never disagree. dayDiff(target, today) is 0 today,
   // 1 tomorrow, negative once it has slipped.
+  // The cards, in order: row one is "when is it due", row two is "where has it got to".
+  // Keys match QUICK below, so a card, its count and its filter are the same thing.
+  const TILES=[["overdue","Overdue"],["duetoday","Due today"],["duetomorrow","Due tomorrow"],["due7","Due ≤ 7 days"],["actionable","Actionable now"],
+               ["inprogress","In progress"],["waitingus","Waiting on us"],["waiting","Waiting on customer"],["open","Open total"],["closed","Closed"]];
+  const TILE_LABEL=(k)=>{ const t=TILES.filter(a=>a[0]===k)[0]; return t?t[1].replace(" total",""):k; };
+
   const QUICK={
     overdue:     t=>!!t.overdue,
     duetoday:    t=>!t.closed&&!!t.target&&dayDiff(t.target,todayStr())===0,
@@ -2678,6 +2701,45 @@
       const el=document.getElementById("ticketlist");
       if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
     });
+  }
+
+  function anyFilterOn(){
+    return !!(state.q||"") || (state.pri||[]).length>0 || (state.type||[]).length>0
+        || (state.ownerF||"all")!=="all" || (state.quick&&state.quick!=="all");
+  }
+  // Every control that narrows the board, in one place, directly under the cards it affects.
+  function filterBarHtml(){
+    return '<div class="filterbar" id="filterbar">'
+      +'<div class="fbrow">'
+        +'<div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>'
+        +'<input id="q" placeholder="Search ticket or hotel…" value="'+esc(state.q)+'"></div>'
+        + ownerFilterHtml()
+        + (anyFilterOn()?'<span class="chip clearx" data-clearall="1">✕ Clear all</span>':'')
+      +'</div>'
+      +'<div class="chips"><span class="lab">Priority</span>'
+        + PRI_ORDER.map(k=>'<span class="chip'+(state.pri.indexOf(k)>-1?' on':'')+'" data-pri="'+k+'">'+PRI[k].label+'</span>').join("")
+      +'</div>'
+      +'<div class="chips"><span class="lab">Type</span>'
+        + TYPE.map(k=>'<span class="chip'+(state.type.indexOf(k)>-1?' on':'')+'" data-type="'+esc(k)+'">'+esc(k)+'</span>').join("")
+      +'</div>'
+    +'</div>';
+  }
+  // At the list itself: what is narrowing it, and how many survived. Each chip removes only
+  // itself, so this reads as state rather than as a second copy of the controls.
+  function activeFiltersHtml(shown){
+    const bits=[];
+    if(state.quick&&state.quick!=="all") bits.push('<span class="afchip" data-quick="all">'+esc(TILE_LABEL(state.quick))+' <b>✕</b></span>');
+    if(state.q) bits.push('<span class="afchip" data-qclear="1">“'+esc(state.q)+'” <b>✕</b></span>');
+    (state.pri||[]).forEach(k=>{ if(PRI[k]) bits.push('<span class="afchip" data-pri="'+esc(k)+'">'+esc(PRI[k].label)+' <b>✕</b></span>'); });
+    (state.type||[]).forEach(k=>bits.push('<span class="afchip" data-type="'+esc(k)+'">'+esc(k)+' <b>✕</b></span>'));
+    const of=state.ownerF||"all";
+    if(of!=="all") bits.push('<span class="afchip" data-ownerclear="1">Owner: '+esc(of==="__none"?"Unassigned":ownerFilterName())+' <b>✕</b></span>');
+    return '<div class="aflist">'
+      +'<span class="afcount">Showing <b>'+shown+'</b> of '+TICKETS.length+'</span>'
+      + (bits.length ? bits.join("")+'<span class="afclear" data-clearall="1">Clear all</span>'
+                     : '<span class="afnone">No filters applied</span>')
+      +'<span class="aflink" data-gotofilters="1">Filters ↑</span>'
+    +'</div>';
   }
 
   function passFilters(t){
@@ -2732,7 +2794,13 @@
     $$("[data-ownerclear]").forEach(el=>el.onclick=()=>{ state.ownerF="all"; save(); render(); });
     $$("[data-pri]").forEach(el=>el.onclick=()=>{const k=el.dataset.pri;const i=state.pri.indexOf(k);if(i>-1)state.pri.splice(i,1);else state.pri.push(k);save();render();});
     $$("[data-type]").forEach(el=>el.onclick=()=>{const k=el.dataset.type;const i=state.type.indexOf(k);if(i>-1)state.type.splice(i,1);else state.type.push(k);save();render();});
-    $$("[data-typeclear]").forEach(el=>el.onclick=()=>{state.type=[];save();render();});
+    // The morph updates the input's value ATTRIBUTE but leaves the live .value alone, on purpose,
+    // so a re-render never eats what someone is typing. That means clearing the search from
+    // outside the box has to empty the box itself, or the old text sits there filtering nothing.
+    const clearSearchBox=()=>{ const n=document.getElementById("q"); if(n) n.value=""; };
+    $$("[data-qclear]").forEach(el=>el.onclick=()=>{state.q="";save();render();clearSearchBox();});
+    $$("[data-clearall]").forEach(el=>el.onclick=()=>{state.q="";state.pri=[];state.type=[];state.ownerF="all";state.quick="all";save();render();clearSearchBox();});
+    $$("[data-gotofilters]").forEach(el=>el.onclick=()=>{const b=document.getElementById("filterbar");if(b)b.scrollIntoView({behavior:"smooth",block:"center"});});
     $$("[data-taskpanel]").forEach(el=>el.onclick=()=>{state.taskPanelOpen=!(state.taskPanelOpen!==false);save();render();});
     $$("[data-sec]").forEach(el=>el.onclick=()=>{const k=el.dataset.sec;state.collapsedSec[k]=!state.collapsedSec[k];save();render();});
     $$("[data-reporttoggle]").forEach(el=>el.onclick=()=>{state.reportOpen=!(state.reportOpen!==false);save();render();if(state.reportOpen!==false){loadOtaNotes();loadOtaEvents();}});
