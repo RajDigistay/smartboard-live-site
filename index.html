@@ -78,7 +78,7 @@
   .chartbox h3{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
   .canvas-h{position:relative;height:172px;}
 
-  .row{display:flex;align-items:flex-start;gap:12px;padding:11px 10px;border-radius:12px;border:1px solid transparent;transition:background .1s,border-color .1s;}
+  .row{content-visibility:auto;contain-intrinsic-size:auto 140px;display:flex;align-items:flex-start;gap:12px;padding:11px 10px;border-radius:12px;border:1px solid transparent;transition:background .1s,border-color .1s;}
   .row:hover{background:#f8fafc;border-color:var(--line2);}
   .row + .row{border-top:1px solid var(--line2);}
   .row.saving{background:#fffdf5;}
@@ -134,6 +134,40 @@
   .addrow input[type=text]{flex:1;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;outline:none;}
   .addrow input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);}
   .addrow button{font:inherit;font-size:11.5px;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:8px;padding:6px 11px;cursor:pointer;}
+
+  /* OTA listing tracker — collapsible group per OTA, each with Shell / QC / Live stages */
+  .ota-wrap{margin-top:9px;display:flex;flex-direction:column;gap:7px;}
+  .ota-top{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);font-weight:700;}
+  .ota-top .lab{text-transform:uppercase;letter-spacing:.05em;font-size:10px;color:var(--faint);}
+  .ota-g{border:1px solid var(--line2);border-radius:10px;background:#fff;overflow:hidden;}
+  .ota-g.done{border-color:#bbf7d0;background:#f6fef9;}
+  .ota-h{display:flex;align-items:center;gap:9px;padding:8px 11px;cursor:pointer;user-select:none;}
+  .ota-h:hover{background:#f8fafc;}
+  .ota-g.done .ota-h:hover{background:#f0fdf5;}
+  .ota-h .chev{font-size:11px;transition:transform .12s;}
+  .ota-g:not(.open) .ota-h .chev{transform:rotate(-90deg);}
+  .ota-name{font-weight:700;font-size:12.5px;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ota-hmeta{margin-left:auto;display:flex;align-items:center;gap:9px;flex:none;}
+  .ota-mini{width:62px;height:5px;background:#eceff4;border-radius:99px;overflow:hidden;}
+  .ota-mini span{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .2s;}
+  .ota-frac{font-size:11px;font-weight:800;color:var(--muted);min-width:24px;text-align:right;}
+  .ota-rename{font:inherit;font-size:12px;line-height:1;border:0;background:transparent;color:var(--faint);cursor:pointer;border-radius:6px;padding:2px 5px;margin-left:2px;}
+  .ota-rename:hover{background:var(--line2);color:var(--accent);}
+  .ota-nameedit{max-width:260px;font-weight:700;}
+  .ota-badge{font-size:10px;font-weight:800;border-radius:999px;padding:2px 9px;}
+  .ota-badge.live{background:#dcfce7;color:#15803d;}
+  .ota-badge.prog{background:#fff7ed;color:#c2410c;}
+  .ota-badge.new{background:#eff6ff;color:#1d4ed8;}
+  .ota-body{display:none;padding:4px 11px 11px;border-top:1px solid var(--line2);}
+  .ota-g.open .ota-body{display:block;}
+  .ota-stage{display:flex;align-items:center;gap:9px;font-size:12px;padding:5px 3px;border-radius:7px;}
+  .ota-stage input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--green);flex:none;margin:0;}
+  .ota-stage.on span{color:var(--faint);text-decoration:line-through;}
+  .ota-step-n{font-size:10px;font-weight:800;color:var(--faint);width:14px;}
+  .ota-complete{margin-top:8px;width:100%;font:inherit;font-size:11.5px;font-weight:800;color:#fff;background:var(--green);border:0;border-radius:8px;padding:8px 11px;cursor:pointer;}
+  .ota-complete:hover{filter:brightness(.96);}
+  .ota-donemsg{margin-top:7px;font-size:11px;color:#15803d;font-weight:700;display:flex;align-items:center;gap:6px;}
+  .ota-donemsg .t{color:var(--faint);font-weight:600;}
 
   .filters{display:flex;flex-direction:column;gap:10px;padding:14px 16px;}
   .search{display:flex;align-items:center;gap:9px;background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:9px 12px;}
@@ -202,6 +236,231 @@
   .tg-sub{color:var(--muted);font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .tg-stage{font-size:11px;font-weight:700;flex:none;}
   @media(max-width:760px){ .tg-hotel{min-width:120px;} }
+
+  /* Completed report */
+  .reportpanel-h{cursor:pointer;}
+  .reportpanel-h .chev{font-size:12px;color:var(--faint);}
+  .repchips{display:flex;flex-wrap:wrap;gap:7px;padding:4px 4px 12px;}
+  .repgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 4px 6px;}
+  .repcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);}
+  .reph{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;}
+  .reph b{font-size:22px;color:var(--ink);font-weight:800;letter-spacing:-.02em;}
+  .reprow{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid var(--line2);font-size:13px;}
+  .reprow span:first-child{color:var(--ink);}
+  .repn{font-weight:800;color:var(--accent);}
+  .repempty{color:var(--faint);font-size:12.5px;padding:8px 0;}
+  @media(max-width:760px){ .repgrid{grid-template-columns:1fr;} }
+  .repcustom{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:2px 4px 10px;}
+  .repcustom label{font-size:12px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:6px;}
+  .repcustom input[type=date]{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;color:var(--ink);cursor:pointer;}
+  .repcustom-note{font-size:11.5px;color:var(--faint);}
+  .rephint{font-size:11.5px;color:var(--faint);padding:0 4px 8px;}
+  /* Property services (admin) */
+  .ps-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:4px 4px 12px;}
+  .ps-tile.today{background:#fff7ed;}
+  .ps-tile.today .l{color:#c2410c;}
+  .ps-tile.today.on{border-color:#c2410c;background:#ffedd5;}
+  .ps-todaychip.on{background:#c2410c;border-color:#c2410c;color:#fff;}
+  .ps-fallback{font-size:11px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;margin:2px 0 6px;line-height:1.4;}
+  .ps-fallclear{color:var(--accent);font-weight:800;cursor:pointer;white-space:nowrap;}
+  .ps-carry{font-size:10px;font-weight:800;color:#c2410c;background:#fff7ed;border-radius:999px;padding:1px 7px;white-space:nowrap;}
+  .ps-card-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .ps-planbtn{font:inherit;font-size:11.5px;font-weight:800;border:1px solid #fdba74;background:#fff7ed;color:#c2410c;border-radius:8px;padding:4px 10px;cursor:pointer;}
+  .ps-planbtn:hover{background:#ffedd5;}
+  .ps-planon{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;border:1px solid #fdba74;background:#fff7ed;color:#c2410c;border-radius:8px;padding:3px 4px 3px 10px;}
+  .ps-planon.done{border-color:#86efac;background:#f0fdf4;color:#15803d;}
+  .ps-planx{font:inherit;font-size:11px;border:0;background:transparent;color:inherit;cursor:pointer;border-radius:6px;padding:1px 6px;}
+  .ps-planx:hover{background:rgba(0,0,0,.06);}
+  .ps-tile{background:var(--bg);border-radius:12px;padding:10px 12px;}
+  .ps-tile[data-psfilter]{cursor:pointer;border:2px solid transparent;transition:border-color .1s,background .1s;}
+  .ps-tile[data-psfilter]:hover{border-color:#c7d2fe;}
+  .ps-tile.on{border-color:var(--accent);background:#eef0ff;}
+  .ps-tile .n{font-size:22px;font-weight:800;letter-spacing:-.02em;}
+  .ps-tile .l{font-size:11px;color:var(--muted);margin-top:3px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;}
+  .ps-split{display:grid;grid-template-columns:240px 1fr;gap:12px;padding:0 4px 4px;align-items:start;}
+  .ps-split.nav-collapsed{grid-template-columns:38px 1fr;}
+  .ps-list{border:1px solid var(--line);border-radius:12px;padding:8px;}
+  .ps-list-h{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin:2px 2px 8px;}
+  .ps-navcol{font:inherit;font-size:14px;line-height:1;border:1px solid var(--line);background:#fff;border-radius:7px;padding:2px 7px;cursor:pointer;color:var(--muted);}
+  .ps-navcol:hover{color:var(--ink);}
+  .ps-navexp{width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:16px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;color:var(--muted);}
+  .ps-navexp:hover{color:var(--accent);border-color:var(--accent);}
+  .ps-box-off .ps-off-msg{font-size:12.5px;color:var(--muted);margin:10px 0 12px;}
+  .ps-enable{font:inherit;font-size:13px;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:9px 14px;cursor:pointer;}
+  .ps-enable:hover{filter:brightness(1.07);}
+  .ps-disable{font:inherit;font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;cursor:pointer;}
+  .ps-disable:hover{color:var(--red);border-color:var(--red);}
+  .ps-box-actions{display:flex;align-items:center;gap:6px;}
+  .ps-send{font:inherit;font-size:11px;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:7px;padding:4px 10px;cursor:pointer;white-space:nowrap;}
+  .ps-send:hover{filter:brightness(1.07);}
+  .ps-send.done{background:#f1f5f9;color:var(--muted);cursor:default;}
+  .ps-sent{color:var(--green);font-weight:700;}
+  .ps-q{width:100%;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin-bottom:8px;box-sizing:border-box;}
+  .ps-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+  .ps-items{max-height:360px;overflow:auto;}
+  .ps-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:12.5px;}
+  .ps-item:hover{background:#f8fafc;}
+  .ps-item.on{background:var(--accent-soft);}
+  .ps-sdot{width:8px;height:8px;border-radius:50%;flex:none;}
+  .ps-iname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ps-ist{font-size:10.5px;white-space:nowrap;flex:none;}
+  .ps-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel);}
+  .ps-card-h{font-size:15px;font-weight:800;letter-spacing:-.01em;margin-bottom:12px;}
+  .ps-hs{font-size:11px;color:var(--faint);font-weight:600;}
+  .ps-hsinfo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-6px 0 12px;font-size:12px;color:var(--muted,#64748b);}
+  .ps-stage{background:#eef2ff;color:#4338ca;border-radius:999px;padding:2px 9px;font-weight:600;font-size:11px;}
+  .ps-hsbe{background:#f1f5f9;border-radius:6px;padding:3px 8px;}
+  .ps-hsbe.rev{background:#fff7ed;color:#9a3412;}
+  .ps-revbtn{font-size:11px;font-weight:700;border:1px solid #fdba74;background:#fff;color:#c2410c;border-radius:6px;padding:3px 9px;cursor:pointer;}
+  .ps-revdone{font-size:11px;color:#15803d;font-weight:600;}
+  .ps-revundo{color:var(--faint);text-decoration:underline;cursor:pointer;margin-left:4px;font-weight:500;}
+  .ps-revflag{color:#ea580c;font-size:11px;flex:none;margin-right:4px;}
+  .ps-revchip{color:#c2410c;}
+  .ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .ps-box{border:1px solid var(--line);border-radius:10px;padding:12px;}
+  .ps-box-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:13px;margin-bottom:8px;}
+  .ps-seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  .ps-seg span{padding:4px 9px;font-size:11px;cursor:pointer;color:var(--muted);}
+  .ps-seg span.on{background:var(--green);color:#fff;}
+  .ps-seg span.off{background:#f1f5f9;color:var(--ink);}
+  .ps-act{display:flex;align-items:center;gap:9px;padding:5px 0;font-size:12.5px;cursor:pointer;}
+  .ps-act input{width:15px;height:15px;cursor:pointer;flex:none;}
+  .ps-act.locked{opacity:.65;cursor:default;}
+  .ps-hint{font-size:10.5px;color:var(--faint);margin-left:auto;}
+  .ps-nl{font-size:10.5px;color:var(--muted);margin-top:12px;margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
+  .ps-notelist{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto;}
+  .ps-noteitem{border:1px solid var(--line2);border-radius:8px;padding:7px 9px;background:#fff;}
+  .ps-notebody{font-size:12.5px;color:var(--ink);line-height:1.4;}
+  .ps-notemeta{font-size:10.5px;color:var(--faint);margin-top:3px;}
+  .ps-nact{color:var(--accent);font-weight:700;cursor:pointer;}
+  .ps-nact:hover{text-decoration:underline;}
+  .ps-nact.del{color:#b91c1c;}
+  .ps-unsent{color:#c2410c;font-weight:700;}
+  .ps-noteitem.editing{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);}
+  .ps-editbox{width:100%;box-sizing:border-box;font:inherit;font-size:12.5px;line-height:1.45;border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical;outline:none;}
+  .ps-editbar{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap;}
+  .ps-editsave{font:inherit;font-size:12px;font-weight:700;border:0;border-radius:6px;padding:5px 12px;background:var(--accent);color:#fff;cursor:pointer;}
+  .ps-editcancel{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:4px 11px;background:#fff;color:var(--ink);cursor:pointer;}
+  .ps-edithint{font-size:10.5px;color:var(--faint);}
+  .ps-notemeta b{color:var(--muted);font-weight:700;}
+  .ps-noteempty{font-size:12px;color:var(--faint);padding:4px 0;}
+  .ps-addnote{display:flex;gap:6px;margin-top:8px;}
+  .ps-addnote input{flex:1;min-width:0;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:6px 9px;box-sizing:border-box;}
+  .ps-addnote button{font:inherit;font-size:12px;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:8px;padding:6px 12px;cursor:pointer;white-space:nowrap;}
+  .ps-addnote button:hover{filter:brightness(1.07);}
+  @media(max-width:760px){ .ps-tiles{grid-template-columns:repeat(2,1fr);} .ps-split{grid-template-columns:1fr;} .ps-grid{grid-template-columns:1fr;} }
+  .repwho{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:2px 4px 12px;}
+  .repwho-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--faint);margin-right:2px;}
+  .viewlogs-top{font:inherit;font-size:11.5px;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:8px;padding:6px 11px;cursor:pointer;margin-left:10px;white-space:nowrap;}
+  .viewlogs-top:hover{filter:brightness(1.07);}
+  #logsmodal{position:fixed;inset:0;z-index:9998;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;}
+  .logs-card{background:var(--panel);border-radius:16px;width:min(760px,100%);max-height:86vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden;}
+  .logs-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 12px;border-bottom:1px solid var(--line);}
+  .logs-h h2{margin:0;font-size:17px;font-weight:800;}
+  .logs-sub{font-size:12px;color:var(--muted);margin-top:3px;}
+  .logs-close{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 11px;cursor:pointer;flex:none;}
+  .logs-filter{display:flex;flex-wrap:wrap;gap:7px;padding:12px 20px;border-bottom:1px solid var(--line2);}
+  .logs-body{padding:6px 16px 16px;overflow:auto;}
+  .reprow.rexp{cursor:pointer;user-select:none;}
+  .reprow.rexp:hover{background:#f8fafc;border-radius:6px;}
+  .reprow.rexp .chev{font-size:10px;color:var(--faint);transition:transform .12s;display:inline-block;margin-right:5px;}
+  .reptype:not(.open) .reprow.rexp .chev{transform:rotate(-90deg);}
+  .reptype-body{display:none;padding:4px 0 8px 6px;}
+  .reptype.open .reptype-body{display:block;}
+  .repdrill{padding:7px 0;border-top:1px solid var(--line2);}
+  .repdrill-p{font-weight:700;font-size:12.5px;color:var(--ink);display:inline-flex;align-items:center;gap:5px;}
+  a.repdrill-p:hover{color:var(--accent);}
+  .repdrill-hs{color:var(--faint);font-size:10px;}
+  .repdrill-sub{font-size:12px;color:var(--muted);margin:2px 0 3px;}
+  .repdrill-otas{font-size:12px;color:var(--ink);display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+  .repdrill-lbl{font-size:11px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.02em;}
+  .ritem{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);}
+  .ritem.ts{background:#eef0ff;border-color:#c7d2fe;color:#3730a3;}
+  /* Tasks completed: completed + in progress summary and view switch */
+  .rtk-sum{font-size:13.5px;color:var(--muted);margin:-2px 0 8px;}
+  .rtk-g{color:#15803d;font-weight:800;}
+  .rtk-a{color:#c2410c;font-weight:800;}
+  .rtk-t{font-weight:700;color:var(--ink);}
+  .rtk-seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;}
+  .rtk-sec{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--faint);padding:10px 0 2px;}
+  /* @mentions */
+  .mention{color:#4338ca;background:#eef0ff;border-radius:4px;padding:0 3px;font-weight:700;}
+  .mention-pop{position:fixed;z-index:9999;width:320px;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(15,23,42,.18);padding:4px;}
+  .mention-item{padding:7px 9px;border-radius:7px;cursor:pointer;font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mention-item span{color:var(--muted);font-size:11.5px;}
+  .mention-item.on,.mention-item:hover{background:#eef0ff;}
+  .mention-empty{padding:8px 10px;font-size:12px;color:var(--faint);}
+  .rtk-noname{color:#b91c1c;font-weight:700;}
+  .rtk-nonote{font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 10px;margin:0 4px 10px;}
+  .rtk-sub{font-size:11.5px;font-weight:700;color:var(--muted);padding:6px 0 0;}
+  .rtk-hint{font-size:11px;color:var(--faint);padding-top:8px;}
+  .rtk-prog{font-size:10.5px;font-weight:700;color:#c2410c;background:#fff7ed;border-radius:999px;padding:1px 8px;}
+  .rtk-live{font-size:10.5px;font-weight:700;color:#15803d;background:#dcfce7;border-radius:999px;padding:1px 8px;}
+  /* OTA listings in progress (Completed report) */
+  .repcard-full{grid-column:1/-1;}
+  .rota-list{display:flex;flex-direction:column;gap:3px;margin-top:3px;}
+  .rota-chip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;padding:5px 2px;border-top:1px solid var(--line2);}
+  .rota-chip:first-child{border-top:0;}
+  .rota-name{font-weight:700;min-width:120px;}
+  .rota-dots{display:inline-flex;gap:4px;}
+  .rota-dot{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:var(--faint);background:#fff;}
+  .rota-dot.on{background:var(--green);border-color:var(--green);color:#fff;}
+  select.owner-sel{color:#64748b;}
+  select.owner-filter{font-size:12px;}
+  select.owner-filter.on{color:#4338ca;background:#eef2ff;border-color:#c7d2fe;font-weight:600;}
+  select.owner-sel.set{color:#4338ca;background:#eef2ff;border-color:#e0e7ff;font-weight:600;}
+  .pre-box{border:1px solid #fde68a;background:#fffbeb;border-radius:8px;padding:7px 10px;margin:6px 0 8px;}
+  .pre-h{font-size:11.5px;font-weight:700;color:#92400e;margin-bottom:3px;display:flex;gap:6px;align-items:center;}
+  .pre-n{font-weight:600;color:#a16207;}
+  .pre-empty{font-size:11.5px;color:var(--faint);}
+  .pre-item{display:flex;align-items:center;gap:6px;font-size:12px;padding:2px 0;}
+  .pre-item label{display:flex;align-items:center;gap:6px;cursor:pointer;min-width:0;}
+  .pre-item.done .pre-lab{color:var(--faint);text-decoration:line-through;}
+  .pre-cu{font-size:9.5px;background:#e0e7ff;color:#4338ca;border-radius:999px;padding:1px 6px;font-weight:600;}
+  .pre-ic{border:0;background:none;color:var(--faint);cursor:pointer;font-size:12px;padding:0 3px;}
+  .pre-ic:hover{color:#334155;}
+  .pre-edit{flex:1;font-size:12px;}
+  .pre-add{display:flex;gap:6px;margin-top:5px;}
+  .pre-add input{flex:1;min-width:0;font-size:12px;padding:4px 8px;border:1px solid #fde68a;border-radius:6px;background:#fff;}
+  .pre-add button{font-size:11.5px;font-weight:700;border:1px solid #f59e0b;background:#fff;color:#b45309;border-radius:6px;padding:3px 10px;cursor:pointer;}
+  .pre-scope{display:flex;gap:12px;font-size:11px;color:#92400e;margin-top:4px;flex-wrap:wrap;}
+  .pre-scope label{display:flex;gap:4px;align-items:center;cursor:pointer;}
+  .rota-st{font-size:11px;font-weight:700;color:#c2410c;background:#fff7ed;border-radius:999px;padding:2px 9px;}
+  .rota-st.ready{color:#15803d;background:#dcfce7;}
+  .rota-notes{margin:5px 0 2px;display:flex;flex-direction:column;gap:4px;}
+  .rota-note{font-size:11.5px;color:var(--ink);background:#f8fafc;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;line-height:1.5;}
+  .rota-note-lbl{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--faint);margin-right:6px;}
+  .rota-note-ts{color:var(--faint);font-size:10.5px;margin-left:6px;white-space:nowrap;}
+  .rota-note.loading{color:var(--faint);font-style:italic;background:none;border:0;padding:3px 0;}
+  .rota-note.none{color:var(--faint);background:none;border:0;padding:2px 0;}
+  /* OTA listings activity (date-filtered) */
+  .otaday{margin-top:8px;}
+  .otaday-h{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:6px 2px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:7px;}
+  .otaday-n{font-size:10px;font-weight:800;color:#fff;background:var(--faint);border-radius:999px;padding:1px 7px;}
+  .otaitem{display:flex;align-items:flex-start;gap:9px;padding:7px 2px;border-top:1px solid var(--line2);}
+  .otaitem:first-of-type{border-top:0;}
+  .otab{flex:none;font-size:10px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap;margin-top:1px;}
+  .otab.stage{background:#fff7ed;color:#c2410c;}
+  .otab.live{background:#dcfce7;color:#15803d;}
+  .otab.note{background:#eef0ff;color:#3730a3;}
+  .otaitem-body{flex:1;min-width:0;font-size:12px;}
+  .otaitem-prop{font-weight:700;color:var(--ink);}
+  a.otaitem-prop:hover{color:var(--accent);}
+  .otaitem-ota{color:var(--muted);font-weight:600;}
+  .otaitem-note{color:var(--ink);margin-top:2px;line-height:1.5;word-break:break-word;}
+  .otaitem-time{flex:none;font-size:10.5px;color:var(--faint);font-weight:600;white-space:nowrap;margin-top:2px;}
+  .note-type{display:inline-block;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);background:#f1f5f9;border:1px solid var(--line2);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:middle;}
+  .userchip{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);}
+  .userchip .who{display:inline-flex;align-items:center;gap:5px;}
+  .userchip .sw{color:var(--accent);cursor:pointer;font-weight:700;border-left:1px solid var(--line);padding-left:8px;}
+  .userchip .sw:hover{text-decoration:underline;}
+  .userchip .rolebadge{font-size:9px;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--accent);border-radius:4px;padding:1px 5px;margin-left:3px;vertical-align:middle;}
+  .act-row{display:flex;align-items:baseline;gap:10px;padding:8px 6px;border-top:1px solid var(--line2);font-size:13px;}
+  .act-by{font-weight:800;min-width:74px;flex:none;}
+  .act-what{flex:1;min-width:0;color:var(--ink);}
+  .act-what .ticket{color:var(--muted);}
+  .act-when{color:var(--faint);font-size:11.5px;flex:none;white-space:nowrap;}
+  .act-by.u0{color:#4f46e5;} .act-by.u1{color:#0891b2;} .act-by.u2{color:#d97706;} .act-by.u3{color:#16a34a;}
 </style>
 </head>
 <body>
@@ -212,6 +471,7 @@
       <div class="sub" id="sub">Loading…</div>
     </div>
     <div class="head-right">
+      <span class="userchip" id="userchip"></span>
       <span class="sync" id="sync"><span class="pip"></span><span id="syncTxt">Connecting…</span></span>
     </div>
   </div>
@@ -240,10 +500,14 @@
 </style>
 <script>
 (function(){
-  var KEY="smartboard.pass";
+  var KEY="smartboard.pass", UKEY="smartboard.user", RKEY="smartboard.role";
   function getPass(){ try{return localStorage.getItem(KEY)||"";}catch(e){return "";} }
   function setPass(v){ try{localStorage.setItem(KEY,v);}catch(e){} }
-  function clearPass(){ try{localStorage.removeItem(KEY);}catch(e){} }
+  function clearPass(){ try{localStorage.removeItem(KEY);localStorage.removeItem(UKEY);localStorage.removeItem(RKEY);}catch(e){} }
+  // Expose current user/role + a switch-user action for the board header.
+  window.boardUser = function(){ try{return localStorage.getItem(UKEY)||"";}catch(e){return "";} };
+  window.boardRole = function(){ try{return localStorage.getItem(RKEY)||"member";}catch(e){return "member";} };
+  window.boardSwitchUser = function(){ clearPass(); location.reload(); };
 
   function showGate(msg){
     var g=document.getElementById("gate");
@@ -263,7 +527,7 @@
       fetch("/api/hs",{method:"POST",headers:{"content-type":"application/json","x-board-pass":v},
         body:JSON.stringify({tool:"ping"})})
         .then(function(r){
-          if(r.status===200){ setPass(v); location.reload(); return; }
+          if(r.status===200){ setPass(v); r.json().then(function(j){ try{localStorage.setItem(UKEY,(j&&j.user)||"");localStorage.setItem(RKEY,(j&&j.role)||"member");}catch(e){} location.reload(); }).catch(function(){ location.reload(); }); return; }
           btn.disabled=false;
           if(r.status===401) err.textContent="Wrong passcode";
           else if(r.status===404) err.textContent="No backend here — open the live site URL, not the local file";
@@ -337,6 +601,15 @@
     NONE:{label:"No priority",color:"#94a3b8",soft:"#f1f5f9",w:0}
   };
   const PRI_ORDER=["URGENT","HIGH","MEDIUM","LOW","NONE"];
+  // Must match BUILD in api/hs.js. When the server is newer, this open page reloads to pick up the new code.
+  const BUILD="2026-12-15a";
+  async function checkBuild(){
+    try{
+      const r=await window.cowork.callMcpTool("build",{});
+      const b=r&&r.structuredContent&&r.structuredContent.build;
+      if(b&&b!==BUILD){ let k="sb.reloaded."+b; let done=false; try{ done=sessionStorage.getItem(k)==="1"; sessionStorage.setItem(k,"1"); }catch(e){} if(!done) location.reload(); }
+    }catch(e){}
+  }
   const TYPE=["CM Integration","OTA listing","OTA Optimizataion","Razorpay Integration","Booking Engine Setup","Google ARI","Retraining","Monthly Check-in","Bug"];
   const STOOL="mcp__0a4dfb00-41eb-40d6-ad14-0c35826d5bde__search_crm_objects";
   const GTOOL="mcp__0a4dfb00-41eb-40d6-ad14-0c35826d5bde__get_crm_objects";
@@ -385,7 +658,16 @@
   }
   const idxOf=(h,tok)=>h.findIndex(x=>x.indexOf(tok)!==-1);
   const parenCode=v=>{const m=(v||"").match(/\(([^)]+)\)\s*$/);return m?m[1]:null;};
-  const cleanDate=v=>{v=(v||"").trim();return /^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):null;};
+  // HubSpot sends timestamps in UTC. Slicing the first 10 chars would file anything
+  // closed before 05:30 IST under the previous day, so convert to the viewer's local day.
+  const localDay=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const cleanDate=v=>{
+    v=(v||"").trim();
+    if(!/^\d{4}-\d{2}-\d{2}/.test(v)) return null;
+    if(v.length===10) return v;                 // plain date, no time component — already the intended day
+    const d=new Date(v);
+    return isNaN(d)?v.slice(0,10):localDay(d);
+  };
   const cleanVal=v=>{v=(v||"").trim();return (!v||v==="Unassigned"||v==="--")?null:v;};
 
   // ---------- date helpers ----------
@@ -403,11 +685,22 @@
 
   // ---------- state ----------
   const LS="smartboard.v2";
-  let state={quick:"open",pri:[],type:[],q:"",collapsed:{},openTasks:{},openDetails:{},taskPanelOpen:true,openTaskGroups:{},collapsedSec:{}};
+  let state={quick:"open",pri:[],type:[],q:"",collapsed:{},openTasks:{},openDetails:{},openOta:{},taskPanelOpen:true,openTaskGroups:{},collapsedSec:{},reportOpen:true,reportPeriod:"month",reportRows:{},activityOpen:true,reportFrom:"",reportTo:"",reportWho:"all",logsWho:"all",psOpen:false,psSelected:"",psSearch:"",psFilter:"all",psNavCollapsed:false,ownerF:"all"};
   try{const s=JSON.parse(localStorage.getItem(LS));if(s)state=Object.assign(state,s);}catch(e){}
   function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
 
-  let TICKETS=[], TMAP={}, ownerName="Raj Kumar", updatedAt="", detailsCache={}, pendingAdds={};
+  let TICKETS=[], TMAP={}, ownerName="Raj Kumar", updatedAt="", detailsCache={}, pendingAdds={}, ACTIVITY=[];
+  let PROPS=[], propsLoaded=false, propsLoading=false, lastDataSig="";
+  // OTA listing tracker: OTA[ticketId][taskId] = {shell,qc,live,done,sentTs}. Loaded lazily
+  // for "OTA listing" tickets; stage toggles are board-only, completion closes the HubSpot task.
+  let OTA={}, otaLoadedSig="";
+  // Latest ticket notes for in-progress OTA listings, shown in the Completed report.
+  // ticketId → array (newest first) | null while loading.
+  let OTANOTES={};
+  // OTA stage-completion events reconstructed from HubSpot property history (real dates).
+  // ticketId → [{taskId, stage, status, ts}] | null while loading.
+  let OTAEVENTS={};
+  function ticketSig(){ try{ return TICKETS.map(t=>t.id+":"+t.stage+":"+t.pri+":"+(t.target||"")+":"+(t.type||"")+":"+(t.owner||"")+":"+(t.tasks||[]).concat(t.prereqs||[]).map(x=>(x.id||"")+(x.done?1:0)+(x.title||"")).join("")).join("|"); }catch(e){ return String(Date.now()); } }
   // Keep just-added tasks visible until HubSpot's search index catches up (it lags a bit for
   // brand-new records), so a refresh can't briefly drop a task you just created.
   function mergePending(t){
@@ -452,6 +745,20 @@
     throw new Error(last);
   }
 
+  // Activity log (who did what): the full history (up to 500 entries) on first load and every 10 minutes;
+  // in between, only the newest entries are fetched and merged in — one HubSpot search instead of five.
+  let actFullAt=0;
+  async function loadActivity(){
+    const full=!ACTIVITY.length||Date.now()-actFullAt>600000;
+    try{
+      const ar=await window.cowork.callMcpTool("get_activity",{limit:full?500:60});
+      const a=ar&&ar.structuredContent&&ar.structuredContent.activity; if(!a) return;
+      if(full){ ACTIVITY=a; actFullAt=Date.now(); return; }
+      const key=x=>[x.by,x.action,x.ticket,x.id||"",x.ts].join("|");
+      const seen=new Set(ACTIVITY.map(key)); const fresh=a.filter(x=>!seen.has(key(x)));
+      if(fresh.length) ACTIVITY=fresh.concat(ACTIVITY).slice(0,600);
+    }catch(e){}
+  }
   async function load(silent){
     if(!window.cowork||!window.cowork.callMcpTool){
       document.getElementById("content").innerHTML='<div class="errbox">This board is live and must run inside Cowork to reach HubSpot. Open it from the Cowork sidebar.</div>';
@@ -460,22 +767,40 @@
     const gen=++loadGen, startTs=Date.now();
     if(!silent) setSync("saving","Loading…");
     let tkText=null, tickets=null, tsText=null; const deg=[];
-    // tickets: try with deal/hotel name; if cross-object limit hit, fall back to single-object
-    try{ tkText=await callQuery(SQL_TICKETS()); }
-    catch(e1){ try{ tickets=await searchTickets(); deg.push("hotel names"); }catch(e2){ tickets=null; } }
-    // tasks: cross-object (needed to map tasks to tickets); if it fails, skip checklists this load
-    try{ tsText=await callQuery(SQL_TASKS()); }catch(e3){ tsText=null; deg.push("task checklists"); }
+    // Tickets + tasks come from ONE combined server request (a single HubSpot ticket search, reads run in
+    // parallel), loaded at the same time as the activity log. If it fails, use the older two-query path.
+    const actP=loadActivity();
+    try{
+      const r=await window.cowork.callMcpTool("board_data",{});
+      const sc=r&&r.structuredContent;
+      if(sc&&sc.tickets&&sc.tasks){ tkText=sc.tickets; tsText=sc.tasks; }
+    }catch(e){}
+    if(!tkText){
+      // tickets: try with deal/hotel name; if cross-object limit hit, fall back to single-object
+      try{ tkText=await callQuery(SQL_TICKETS()); }
+      catch(e1){ try{ tickets=await searchTickets(); deg.push("hotel names"); }catch(e2){ tickets=null; } }
+      // tasks: cross-object (needed to map tasks to tickets); if it fails, skip checklists this load
+      try{ tsText=await callQuery(SQL_TASKS()); }catch(e3){ tsText=null; deg.push("task checklists"); }
+    }
+    await actP;
     if(gen!==loadGen) return;
     if(silent && lastEditTs>=startTs) return;
     if(tkText) tickets=parseTickets(tkText);
     if(tickets){
       const ids=new Set(tickets.map(t=>t.id));
       const tasksByTicket = tsText?parseTasks(tsText,ids):{};
-      tickets.forEach(t=>{ t.tasks=tasksByTicket[t.id]||[]; mergePending(t); });
+      tickets.forEach(t=>{ t.tasks=tasksByTicket[t.id]||[]; mergePending(t); splitPrereqs(t); });
       TICKETS=tickets; TMAP={}; TICKETS.forEach(t=>TMAP[t.id]=t);
       updatedAt=new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
       degradedMsg = deg.length ? ("HubSpot's daily cross-object query limit was reached, so "+deg.join(" and ")+" are temporarily hidden. They return automatically once the limit resets (within ~24h). The board now refreshes every 5 min to prevent this.") : "";
-      render(); setSync(deg.length?"err":"ok", deg.length?"Limited":("Synced "+updatedAt));
+      const sig=ticketSig();
+      // On a silent auto-refresh, skip the rebuild if the user is typing or nothing changed.
+      if(silent && (isTyping() || sig===lastDataSig)){ /* no visible change — leave the DOM alone */ }
+      else { lastDataSig=sig; render(); }
+      checkBuild();
+      runPrereqSync();
+      loadOta();   // fetch OTA tracker state for any "OTA listing" tickets (self-guarded, best-effort)
+      setSync(deg.length?"err":"ok", deg.length?"Limited":("Synced "+updatedAt));
     } else if(TICKETS.length){
       setSync("err","Offline — showing last data");
     } else if(!silent){
@@ -488,7 +813,7 @@
     const {headers,rows}=parseDataset(text); if(!headers.length) return [];
     const c={id:idxOf(headers,"[hs_object_id]"),sub:idxOf(headers,"[subject]"),pri:idxOf(headers,"[hs_ticket_priority]"),
       stg:idxOf(headers,"[hs_pipeline_stage]"),cr:idxOf(headers,"[createdate]"),cl:idxOf(headers,"[closed_date]"),
-      na:idxOf(headers,"[hs_nextactivitydate]"),deal:idxOf(headers,"[dealname]"),tt:idxOf(headers,"[ticket_type]")};
+      na:idxOf(headers,"[hs_nextactivitydate]"),deal:idxOf(headers,"[dealname]"),tt:idxOf(headers,"[ticket_type]"),ow:idxOf(headers,"[smartboard_owner]")};
     const today=todayStr();
     return rows.filter(r=>r[c.id]).map(r=>{
       const t={
@@ -501,6 +826,7 @@
         created:cleanDate(r[c.cr]),
         nextAct:cleanDate(r[c.na]),
         type:(parenCode(r[c.tt])||cleanVal(r[c.tt])||""),
+        owner:((c.ow>-1?cleanVal(r[c.ow]):"")||"").replace(/^__unassigned$/,""),
         tasks:[]
       };
       t.age = t.created?dayDiff(today,t.created):null;
@@ -509,17 +835,17 @@
     });
   }
   // Build a ticket from a structured property object (used by the search_crm_objects fallback).
-  function ymd(v){ if(v==null||v==="") return null; const d=/^\d+$/.test(String(v))?new Date(Number(v)):new Date(v); return isNaN(d)?null:d.toISOString().slice(0,10); }
+  function ymd(v){ if(v==null||v==="") return null; const s=String(v).trim(); if(/^\d+$/.test(s)){ const d=new Date(Number(s)); return isNaN(d)?null:localDay(d); } return cleanDate(s); }
   function ticketFromProps(id,p){
     const t={ id:String(id), subject:p.subject||"(no subject)", hotel:null,
       stage:p.hs_pipeline_stage||"1", pri:p.hs_ticket_priority||"NONE",
       target:ymd(p.closed_date), created:ymd(p.createdate), nextAct:ymd(p.hs_nextactivitydate),
-      type:p.ticket_type||"", tasks:[] };
+      type:p.ticket_type||"", owner:(p.smartboard_owner||"").replace(/^__unassigned$/,""), tasks:[] };
     t.age=t.created?dayDiff(todayStr(),t.created):null; recompute(t); return t;
   }
   // Single-object ticket read via search (no cross-object daily limit, up to 200 in one call).
   async function searchTickets(){
-    const props=["subject","hs_ticket_priority","hs_pipeline_stage","createdate","closed_date","hs_lastmodifieddate","hs_nextactivitydate","ticket_type"];
+    const props=["subject","hs_ticket_priority","hs_pipeline_stage","createdate","closed_date","hs_lastmodifieddate","hs_nextactivitydate","ticket_type","smartboard_owner"];
     const r=await window.cowork.callMcpTool(STOOL,{objectType:"tickets",filterGroups:[{filters:[{propertyName:"hubspot_owner_id",operator:"EQ",value:OWNER}]}],properties:props,limit:200,chatInsights:{userIntent:"Load my tickets for the board",satisfaction:"NEUTRAL"}});
     if(r&&r.isError) throw new Error((r.content&&r.content[0]&&r.content[0].text)||"search error");
     const o=jsonResult(r); const res=(o&&o.results)||[];
@@ -529,7 +855,7 @@
     const {headers,rows}=parseDataset(text); const out={};
     if(!headers.length) return out;
     const idCols=[]; headers.forEach((h,i)=>{ if(h.indexOf("[hs_object_id]")!==-1) idCols.push(i); });
-    const cTitle=idxOf(headers,"[hs_task_subject]"), cSt=idxOf(headers,"[hs_task_status]"), cDue=idxOf(headers,"[hs_timestamp]");
+    const cTitle=idxOf(headers,"[hs_task_subject]"), cSt=idxOf(headers,"[hs_task_status]"), cDue=idxOf(headers,"[hs_timestamp]"), cDone=idxOf(headers,"[hs_task_completion_date]");
     rows.forEach(r=>{
       let tid=null;
       for(let k=0;k<idCols.length;k++){ const v=(r[idCols[k]]||"").trim(); if(ticketIds&&ticketIds.has(v)){ tid=v; break; } }
@@ -538,7 +864,7 @@
       let taskId=null;
       for(let k=0;k<idCols.length;k++){ const v=(r[idCols[k]]||"").trim(); if(v&&v!==tid&&v!=="Unassigned"){ taskId=v; break; } }
       const st=parenCode(r[cSt])||"NOT_STARTED";
-      (out[tid]=out[tid]||[]).push({ id:taskId, title:cleanVal(r[cTitle])||"Task", done:st==="COMPLETED", due:cleanDate(r[cDue]) });
+      (out[tid]=out[tid]||[]).push({ id:taskId, title:cleanVal(r[cTitle])||"Task", done:st==="COMPLETED", due:cleanDate(r[cDue]), completed:(cDone>-1?cleanDate(r[cDone]):null) });
     });
     return out;
   }
@@ -577,6 +903,17 @@
   // Mirror a ticket event onto its associated deal(s) as a note, so the deal
   // timeline records what happened via the ticket. Best-effort: never blocks or
   // breaks the underlying board action if it fails.
+  // Rule: status → "Waiting on Customer" adds "On-Hold from owner" to the deal's
+  // Launch Pending Reasons (never removes anything; no-op if already present).
+  async function onHoldRule(t){
+    if(!t) return;
+    try{
+      const res=await window.cowork.callMcpTool("onhold_rule",{ticketId:t.id});
+      const c=res&&res.structuredContent;
+      if(c&&c.changed) toast("Deal → On-Hold from owner","ok");
+    }catch(e){ /* best-effort */ }
+  }
+
   async function mirrorToDeal(t, action, noteText){
     if(!t) return;
     try{
@@ -590,7 +927,7 @@
   async function setStage(t,stage){
     const old=t.stage; if(stage===old) return;
     t.stage=stage; recompute(t); flashId=t.id; render();
-    try{ await doWrite(updateTicketArgs(t.id,{hs_pipeline_stage:stage})); toast("Status → "+STAGE[stage].label,"ok"); mirrorToDeal(t,"Status changed to "+STAGE[stage].label); }
+    try{ await doWrite(updateTicketArgs(t.id,{hs_pipeline_stage:stage})); toast("Status → "+STAGE[stage].label,"ok"); mirrorToDeal(t,"Status changed to "+STAGE[stage].label); if(stage==="2") onHoldRule(t); }
     catch(e){ t.stage=old; recompute(t); render(); toast("Couldn't update status: "+e.message,"err"); }
   }
   async function setPriority(t,pri){
@@ -621,16 +958,46 @@
     const commit=(saveIt)=>{ if(done) return; done=true; const v=input.value; if(saveIt) renameTask(tid,idx,v); else render(); };
     input.onkeydown=(e)=>{ if(e.key==="Enter"){ e.preventDefault(); commit(true); } else if(e.key==="Escape"){ e.preventDefault(); commit(false); } };
     input.onblur=()=>commit(true);
+    const row=span.closest(".row"); if(row) row.__rh=null;   // the row was edited directly: let the next redraw refresh it
     span.replaceWith(input); input.focus(); input.select();
   }
-  async function renameTask(tid,idx,title){
-    title=(title||"").trim();
+  async function renameTask(tid,idx,title,label){
+    title=(title||"").trim(); label=label||"Task";
     const t=TMAP[tid]; if(!t){ render(); return; } const task=t.tasks[idx]; if(!task){ render(); return; }
     const old=task.title;
     if(!title||title===old){ render(); return; }
     task.title=title; flashId=tid; render();
-    try{ await doWrite(updateTaskArgs(task.id,{hs_task_subject:title})); toast("Task renamed","ok"); mirrorToDeal(t,"Task renamed to: "+title); }
-    catch(e){ task.title=old; render(); toast("Couldn't rename task: "+e.message,"err"); }
+    try{ await doWrite(updateTaskArgs(task.id,{hs_task_subject:title})); toast(label+" renamed","ok"); mirrorToDeal(t,"Task renamed to: "+title); }
+    catch(e){ task.title=old; render(); toast("Couldn't rename "+label.toLowerCase()+": "+e.message,"err"); }
+  }
+  // Rename an OTA (its HubSpot task). Progress (Shell / QC / Live, dates, who) is stored by task id, so it
+  // is untouched. Older "OTA live" log entries name the OTA, so for a completed OTA whose live-by person
+  // was only in the log, that person is saved on the OTA first — the rename keeps it credited correctly.
+  function startOtaRename(btn){
+    const [tid,ii]=btn.dataset.otarename.split("|"); const idx=+ii;
+    const t=TMAP[tid]; const x=t&&t.tasks[idx]; if(!x) return;
+    if(!x.id){ toast("This OTA is still saving — try again in a moment","err"); return; }
+    const nameEl=btn.parentNode&&btn.parentNode.querySelector(".ota-name"); if(!nameEl) return;
+    const input=document.createElement("input"); input.type="text"; input.className="ttedit ota-nameedit"; input.value=x.title||"";
+    let done=false;
+    const commit=(saveIt)=>{ if(done) return; done=true; if(saveIt) renameOta(tid,idx,input.value); else render(); };
+    input.onclick=(e)=>e.stopPropagation();
+    input.onkeydown=(e)=>{ e.stopPropagation(); if(e.key==="Enter"){ e.preventDefault(); commit(true); } else if(e.key==="Escape"){ e.preventDefault(); commit(false); } };
+    input.onblur=()=>commit(true);
+    const row=btn.closest(".row"); if(row) row.__rh=null;   // the row was edited directly: let the next redraw refresh it
+    btn.style.display="none"; nameEl.replaceWith(input); input.focus(); input.select();
+  }
+  function renameOta(tid,idx,title){
+    const t=TMAP[tid]; const x=t&&t.tasks[idx]; title=(title||"").trim();
+    if(x&&x.id&&title&&title!==x.title){
+      const s=otaState(t,x), m=OTA[t.id]&&OTA[t.id][x.id];
+      if(s.done&&m&&m.live&&!m.doneBy&&!m.liveBy&&window.boardRole&&window.boardRole()==="admin"){
+        const old=x.title;
+        const hit=ACTIVITY.find(a=>(a.id?String(a.id)===String(t.id):a.ticket===t.subject)&&(a.action==="OTA live: "+old||a.action==="Task completed: "+old));
+        if(hit) window.cowork.callMcpTool("ota_attr",{ticketId:t.id,entries:[{taskId:x.id,stage:"live",by:hit.by}]}).then(r=>{ const c=r&&r.structuredContent; if(c&&c.ota) OTA[t.id]=c.ota; }).catch(()=>{});
+      }
+    }
+    return renameTask(tid,idx,title,"OTA");
   }
   async function addTask(t,title){
     title=(title||"").trim(); if(!title) return;
@@ -644,29 +1011,333 @@
     }catch(e){ const i=t.tasks.indexOf(tmp); if(i>-1) t.tasks.splice(i,1); render(); toast("Couldn't add task: "+e.message,"err"); }
   }
 
+  // ---------- OTA listing tracker actions ----------
+  // Fetch stored stage state for the visible OTA-listing tickets (once per distinct id set).
+  // Background loads (OTA progress, notes, stage history, property services) arrive one after another;
+  // they share ONE redraw shortly after the last of them instead of each redrawing the whole page.
+  let renderSoonT=null;
+  function renderSoon(){ if(renderSoonT) return; renderSoonT=setTimeout(()=>{ renderSoonT=null; render(); },60); }
+  async function loadOta(){
+    const ids=TICKETS.filter(isOtaTicket).map(t=>t.id);
+    if(!ids.length) return;
+    try{
+      const r=await window.cowork.callMcpTool("ota_state",{ticketIds:ids});
+      const m=r&&r.structuredContent&&r.structuredContent.ota;
+      if(m){
+        const before=JSON.stringify(OTA);
+        Object.keys(m).forEach(id=>{ if(m[id]&&typeof m[id]==="object") OTA[id]=m[id]; });
+        if(JSON.stringify(OTA)!==before) renderSoon();
+      }
+    }catch(e){ /* tracker is best-effort; tickets still render */ }
+    loadOtaNotes();                            // Smart Board notes for the report's Notes section
+    loadOtaEvents().then(backfillOtaBy);       // stage-change dates for the report's In progress view
+  }
+  // Fetch Smart Board notes for ALL tickets (the report's Notes section spans every ticket type).
+  // Only runs when the report is open; self-guards so each ticket id is fetched once. Fetched in
+  // batches so a large portal doesn't block on one huge request.
+  async function loadOtaNotes(){
+    if(state.reportOpen===false) return;
+    if(window.boardRole&&window.boardRole()==="admin"&&!propsLoaded&&!propsLoading) loadServices();   // Property services notes for the report
+    const pending=TICKETS.map(t=>t.id).filter(id=>!(id in OTANOTES));
+    if(!pending.length) return;
+    pending.forEach(id=>{ OTANOTES[id]=null; });   // mark loading
+    renderSoon();
+    for(let i=0;i<pending.length;i+=60){
+      const ids=pending.slice(i,i+60);
+      try{
+        const r=await window.cowork.callMcpTool("ota_notes",{ticketIds:ids,limit:50});
+        const m=(r&&r.structuredContent&&r.structuredContent.notes)||{};
+        ids.forEach(id=>{ OTANOTES[id]=m[id]||[]; });
+      }catch(e){ ids.forEach(id=>{ OTANOTES[id]=[]; }); }
+      renderSoon();
+    }
+  }
+  function otaBucket(t){ return OTA[t.id]||(OTA[t.id]={}); }
+  // Load OTA stage events (from property history) for tickets that have tracker data. Report-open only.
+  async function loadOtaEvents(){
+    if(state.reportOpen===false) return;
+    const ids=TICKETS.filter(t=>isOtaTicket(t)&&!t.closed&&(t.tasks||[]).some(x=>{ const s=otaState(t,x); return !s.done&&otaCount(s)>=1; })).map(t=>t.id).filter(id=>!(id in OTAEVENTS));   // tickets with OTAs still open
+    if(!ids.length) return;
+    ids.forEach(id=>{ OTAEVENTS[id]=null; });
+    renderSoon();
+    try{
+      const r=await window.cowork.callMcpTool("ota_events",{ticketIds:ids});
+      const m=(r&&r.structuredContent&&r.structuredContent.events)||{};
+      ids.forEach(id=>{ OTAEVENTS[id]=m[id]||[]; });
+    }catch(e){ ids.forEach(id=>{ OTAEVENTS[id]=[]; }); }
+    renderSoon();
+  }
+  // One-time names for Shell / QC ticks saved without a name (before the server recorded names), as
+  // confirmed by Raj: 2026-10-12 — Mandes Mango Tree was Shubham, the rest Raj; 2026-10-13 — Mandes Mango
+  // Tree was Shubham. Names on 2026-10-12 Live ticks were put there by an earlier backfill and are removed.
+  // Only unnamed ticks are touched, so this writes once and then does nothing.
+  const isMandes=t=>/mandes\s*mango/i.test((t.hotel||"")+" "+(t.subject||""));
+  const OTA_BY_BACKFILL=[{day:"2026-10-12",who:t=>isMandes(t)?"Shubham":"Raj"},{day:"2026-10-13",who:t=>isMandes(t)?"Shubham":""}];
+  async function backfillOtaBy(){
+    if(!window.boardRole||window.boardRole()!=="admin") return;
+    const dayOfTs=(ts)=>{ const d=new Date(ts); return isNaN(d)?"":localDay(d); };
+    let changed=false;
+    for(const t of TICKETS){
+      if(!isOtaTicket(t)||!OTA[t.id]) continue;
+      const entries=[];
+      (t.tasks||[]).forEach(x=>{
+        const m=x.id&&OTA[t.id][x.id]; if(!m) return;
+        if(m.liveBy&&m.liveAt&&dayOfTs(m.liveAt)==="2026-10-12"&&!m.doneBy) entries.push({taskId:x.id,stage:"live",by:""});
+        ["shell","qc"].forEach(st=>{
+          if(!m[st]||m[st+"By"]) return;
+          let at=m[st+"At"];
+          if(!at){ const e=(OTAEVENTS[t.id]||[]).find(e=>String(e.taskId)===String(x.id)&&e.stage===st); at=e?e.ts:""; }
+          const rule=at&&OTA_BY_BACKFILL.find(r=>r.day===dayOfTs(at)); const by=rule&&rule.who(t);
+          if(by) entries.push({taskId:x.id,stage:st,by:by,at:at});
+        });
+      });
+      if(!entries.length) continue;
+      try{
+        const r=await window.cowork.callMcpTool("ota_attr",{ticketId:t.id,entries:entries});
+        const c=r&&r.structuredContent; if(c&&c.ota){ OTA[t.id]=c.ota; changed=true; }
+      }catch(e){}
+    }
+    if(changed) renderSoon();   // a full redraw only when names were actually added (not on every 30s sync)
+  }
+  function otaToggle(t,x,stage,val){
+    if(!x.id){ toast("This OTA is still saving — try again in a moment","err"); return; }
+    const s=otaState(t,x);
+    if(s.done&&stage!=="integrated") return;     // completed OTAs are locked (Integrated can still be ticked)
+    const b=otaBucket(t);
+    const m=b[x.id]||(b[x.id]={shell:s.shell,qc:s.qc,live:s.live,integrated:s.integrated,done:!!s.done,sentTs:s.sentTs||"",shellAt:s.shellAt,qcAt:s.qcAt,liveAt:s.liveAt,integratedAt:s.integratedAt,shellBy:s.shellBy,qcBy:s.qcBy,liveBy:s.liveBy,integratedBy:s.integratedBy,__derived:!!s.derived});
+    const prev={v:m[stage],at:m[stage+"At"],by:m[stage+"By"]};
+    m[stage]=val; m[stage+"At"]= val ? new Date().toISOString() : "";   // shown at once; the server sets the real stamp
+    m[stage+"By"]= val ? ((window.boardUser&&window.boardUser())||"") : "";
+    flashId=t.id; render();
+    saveOtaStage(t,x,stage,val,m,prev);
+  }
+  // Saves of OTA progress on the same ticket run one after another, so two quick ticks can't overwrite each other.
+  const OTA_Q={}, OTA_PEND={};
+  function otaQueued(tid,fn){ OTA_PEND[tid]=(OTA_PEND[tid]||0)+1; const run=()=>Promise.resolve().then(fn).finally(()=>{ OTA_PEND[tid]--; }); const p=(OTA_Q[tid]||Promise.resolve()).then(run,run); OTA_Q[tid]=p.catch(()=>{}); return p; }
+  async function saveOtaStage(t,x,stage,val,m,prev){
+    try{
+      const r=await otaQueued(t.id,()=>window.cowork.callMcpTool("ota_stage",{ticketId:t.id,taskId:x.id,stage:stage,val:val,derivedDone:!!m.__derived,completed:m.__derived?(x.completed||""):""}));
+      const c=r&&r.structuredContent;
+      if(c&&c.ota&&typeof c.ota==="object"&&!OTA_PEND[t.id]) OTA[t.id]=c.ota;   // a later save is waiting: its answer will carry this one too
+      if(!c||!c.ok) throw new Error((c&&c.message)||(r&&r.content&&r.content[0]&&r.content[0].text)||"not saved");
+      render();
+    }catch(e){
+      if(!(e&&/already complete/i.test(e.message||""))){ m[stage]=prev.v; m[stage+"At"]=prev.at; m[stage+"By"]=prev.by; }
+      render(); toast("Couldn't save OTA progress: "+(e&&e.message||e),"err");
+    }
+  }
+  async function otaComplete(t,x){
+    if(!x.id) return;
+    const b=otaBucket(t); const m=b[x.id]||(b[x.id]={shell:true,qc:true,live:true,integrated:false,done:false,sentTs:""});
+    if(!(m.shell&&m.qc&&m.live&&m.integrated)){ toast("Finish all four stages first (including Integrated)","err"); return; }
+    m.done=true; m.sentTs=new Date().toISOString(); x.done=true; flashId=t.id; render();
+    try{
+      const r=await otaQueued(t.id,()=>window.cowork.callMcpTool("ota_complete",{ticketId:t.id,taskId:x.id,otaName:x.title||"OTA",state:OTA[t.id]||{}}));
+      const c=r&&r.structuredContent;
+      if(c&&c.ota&&typeof c.ota==="object"&&!OTA_PEND[t.id]){ OTA[t.id]=c.ota; render(); }
+      if(c&&c.ok===false&&!c.closed&&/Integrated/.test(c.message||"")){ m.done=false; m.sentTs=""; x.done=false; render(); toast(c.message,"err"); return; }
+      if(c&&c.closed){ toast("OTA complete — closed & logged to deal","ok"); }
+      else { toast("Saved, but couldn't close in HubSpot"+((c&&c.message)?": "+c.message:""),"err"); }
+    }catch(e){ m.done=false; m.sentTs=""; x.done=false; render(); toast("Couldn't complete OTA: "+(e&&e.message||e),"err"); }
+  }
+
   // ---------- render ----------
   function esc(s){return (s==null?"":String(s)).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));}
   function passQ(t){const q=state.q.toLowerCase();return (t.subject||"").toLowerCase().indexOf(q)>-1||(t.hotel||"").toLowerCase().indexOf(q)>-1;}
   // KPI counts + charts reflect the Type filter (and search), so picking a type shows that type's priority/status breakdown.
-  function baseMatch(t){ return (!state.type.length||state.type.indexOf(t.type)>-1)&&(!state.q||passQ(t)); }
+  function baseMatch(t){ return (!state.type.length||state.type.indexOf(t.type)>-1)&&(!state.q||passQ(t))&&passOwner(t); }
+  // Owner filter: "me" is whoever is logged in on this browser, so each person's choice shows their own tickets.
+  function ownerFilterName(){ const f=state.ownerF||"all"; if(f==="me") return (window.boardUser&&window.boardUser())||""; return f; }
+  function passOwner(t){
+    const f=state.ownerF||"all"; if(f==="all") return true;
+    if(!hasOwnerField(t)) return false;                     // only Integration / OTA tickets have an owner
+    if(f==="__none") return !t.owner;
+    return (t.owner||"")===ownerFilterName();
+  }
+  function ownerFilterHtml(){
+    const me=(window.boardUser&&window.boardUser())||"";
+    const openOwned=TICKETS.filter(t=>!t.closed&&hasOwnerField(t));
+    const cnt=(nm)=>openOwned.filter(t=>(t.owner||"")===nm).length;
+    const names=TEAM.slice(); TICKETS.forEach(t=>{ if(t.owner&&names.indexOf(t.owner)<0) names.push(t.owner); });
+    let cur=state.ownerF||"all"; if(cur!=="all"&&cur!=="me"&&cur!=="__none"&&names.indexOf(cur)<0) names.push(cur);
+    const opt=(v,l)=>'<option value="'+esc(v)+'"'+(cur===v?' selected':'')+'>'+esc(l)+'</option>';
+    let o=opt("all","Everyone");
+    if(me&&(names.indexOf(me)>-1||cur==="me")) o+=opt("me","Me ("+me+") · "+cnt(me)+" open");
+    names.forEach(nm=>{ o+=opt(nm,nm+" · "+cnt(nm)+" open"); });
+    o+=opt("__none","Unassigned · "+openOwned.filter(t=>!t.owner).length+" open");
+    return '<div class="chips"><span class="lab">Owner</span><span class="ctrl sel"><select id="ownerf" class="owner-filter'+(cur!=="all"?' on':'')+'" title="Show tickets assigned to this person">'+o+'</select></span>'
+      +(cur!=="all"?'<span class="chip clearx" data-ownerclear="1">✕ clear</span>':'')+'</div>';
+  }
 
+  // Dropdown options are built lazily: each row's select starts with only its current value plus the
+  // longest choice (so the pill keeps its usual width), and gets the full list the moment it's clicked,
+  // tabbed into or touched (fillSelect). Hundreds of rows x every option was the bulk of each redraw.
+  function selOptions(kind,cur){
+    if(kind==="status") return STAGE_ORDER.map(sid=>[sid,STAGE[sid].label]);
+    if(kind==="priority") return PRI_ORDER.map(k=>[k,PRI[k].label]);
+    if(kind==="owner"){ const names=TEAM.slice(); if(cur&&names.indexOf(cur)<0) names.push(cur); return [["","👤 Unassigned (No owner)"]].concat(names.map(k=>[k,"👤 "+k])); }
+    return [["","— type —"]].concat(TYPE.map(k=>[k,k]));
+  }
+  function selOptionsHtml(list,cur){ return list.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===cur?' selected':'')+'>'+esc(o[1])+'</option>').join(""); }
+  function lazySelectOptions(kind,cur){
+    const list=selOptions(kind,cur), sel=list.find(o=>o[0]===cur)||list[0];
+    const widest=list.reduce((a,b)=>(b[1].length>a[1].length?b:a),list[0]);
+    return selOptionsHtml(widest[0]===sel[0]?[sel]:[sel,widest],sel[0]);
+  }
+  function fillSelect(el){
+    if(!el||el.tagName!=="SELECT"||!el.hasAttribute("data-lazy")) return;
+    const cur=el.value; el.removeAttribute("data-lazy");
+    el.innerHTML=selOptionsHtml(selOptions(el.dataset.edit,cur),cur); el.value=cur;
+  }
+  ["pointerdown","mousedown","touchstart","focusin","keydown"].forEach(ev=>document.addEventListener(ev,e=>fillSelect(e.target),true));
   function statusSelect(t){
-    let o=STAGE_ORDER.map(sid=>'<option value="'+sid+'"'+(sid===t.stage?' selected':'')+'>'+STAGE[sid].label+'</option>').join("");
     const s=STAGE[t.stage]||STAGE["1"];
-    return '<span class="ctrl sel"><select data-edit="status" data-id="'+esc(t.id)+'" style="color:'+s.color+';background:'+s.soft+';border-color:'+s.soft+'" title="Change status">'+o+'</select></span>';
+    return '<span class="ctrl sel"><select data-lazy data-edit="status" data-id="'+esc(t.id)+'" style="color:'+s.color+';background:'+s.soft+';border-color:'+s.soft+'" title="Change status">'+lazySelectOptions("status",t.stage)+'</select></span>';
   }
   function prioritySelect(t){
-    let o=PRI_ORDER.map(k=>'<option value="'+k+'"'+(k===t.pri?' selected':'')+'>'+PRI[k].label+'</option>').join("");
     const p=PRI[t.pri]||PRI.NONE;
-    return '<span class="ctrl sel"><select data-edit="priority" data-id="'+esc(t.id)+'" style="color:'+p.color+';background:'+p.soft+';border-color:'+p.soft+'" title="Change priority">'+o+'</select></span>';
+    return '<span class="ctrl sel"><select data-lazy data-edit="priority" data-id="'+esc(t.id)+'" style="color:'+p.color+';background:'+p.soft+';border-color:'+p.soft+'" title="Change priority">'+lazySelectOptions("priority",t.pri)+'</select></span>';
   }
   function dateInput(t){
     return '<span class="ctrl"><input type="date" data-edit="target" data-id="'+esc(t.id)+'" value="'+(t.target||"")+'" title="Set target / due date"></span>';
   }
   function typeSelect(t){
-    let o='<option value="">— type —</option>'+TYPE.map(k=>'<option value="'+esc(k)+'"'+(k===t.type?' selected':'')+'>'+esc(k)+'</option>').join("");
-    return '<span class="ctrl sel"><select data-edit="type" data-id="'+esc(t.id)+'" title="Change ticket type">'+o+'</select></span>';
+    return '<span class="ctrl sel"><select data-lazy data-edit="type" data-id="'+esc(t.id)+'" title="Change ticket type">'+lazySelectOptions("type",TYPE.indexOf(t.type)>-1?t.type:"")+'</select></span>';
   }
+  // Owner: the board team member responsible for the ticket (Integration and OTA tickets only).
+  // Stored in the ticket's own "Smart Board – Owner" field; HubSpot's ticket owner is not changed.
+  const OWNER_TYPES=["CM Integration","OTA listing","OTA Optimizataion"];
+  const hasOwnerField=(t)=>OWNER_TYPES.indexOf(t.type)>-1;
+  let TEAM=[], teamLoading=false;
+  async function loadTeam(){ if(teamLoading||TEAM.length) return; teamLoading=true;
+    try{ const r=await window.cowork.callMcpTool("team_list",{}); const a=(r&&r.structuredContent&&r.structuredContent.team)||[]; if(a.length){ TEAM=a.map(String); renderSoon(); } }catch(e){}
+    teamLoading=false; }
+  function ownerSelect(t){
+    if(!hasOwnerField(t)) return "";
+    return '<span class="ctrl sel"><select data-lazy data-edit="owner" data-id="'+esc(t.id)+'" class="owner-sel'+(t.owner?' set':'')+'" title="Who on the team is responsible for this ticket">'+lazySelectOptions("owner",t.owner||"")+'</select></span>';
+  }
+  async function setOwner(t,name){
+    const old=t.owner||""; if(name===old) return;
+    t.owner=name; flashId=t.id; render();
+    lastEditTs=Date.now(); savingCount++; setSync("saving","Saving…");
+    try{
+      const r=await window.cowork.callMcpTool("set_owner",{ticketId:t.id,name:name});
+      const c=r&&r.structuredContent; if(!c||!c.ok) throw new Error((c&&c.message)||(r&&r.content&&r.content[0]&&r.content[0].text)||"not saved");
+      toast(name?("Owner → "+name):"Owner cleared","ok");
+    }catch(e){ t.owner=old; render(); toast("Couldn't update owner: "+(e&&e.message||e),"err"); }
+    savingCount--; afterSave();
+  }
+
+  // ----- Prerequisites (OTA listing tickets) -----
+  // Each prerequisite is a HubSpot task on the ticket named "Prerequisite: …" (added the same way as OTAs).
+  // They are kept apart from OTAs / ordinary tasks, so they never count as OTAs or completed tasks.
+  // The server adds the standard ones (and custom ones added "for all tickets") to every open ticket.
+  const PRE_RX=/^prerequisite:\s*/i, PRE_PREFIX="Prerequisite: ";
+  const PREREQ_TYPES=["OTA listing"];
+  const PRE_STD=["verify the ota listing has the correct details","obtain the hotel email account login","check the required documents are received"];
+  let PRE_TPL=[], PRE_SCOPE={}; const REMOVED_TASKS=new Set();
+  const preNorm=(s)=>String(s||"").replace(PRE_RX,"").trim().toLowerCase().replace(/\s+/g," ");
+  const hasPrereqs=(t)=>PREREQ_TYPES.indexOf(t.type)>-1||!!(t.prereqs&&t.prereqs.length);
+  function splitPrereqs(t){
+    const all=(t.tasks||[]).filter(x=>!(x.id&&REMOVED_TASKS.has(String(x.id))));
+    const rank=(x)=>{ const i=PRE_STD.indexOf(preNorm(x.title)); return i<0?99:i; };
+    t.prereqs=all.filter(x=>PRE_RX.test(x.title||"")).sort((a,b)=>rank(a)-rank(b));
+    t.tasks=all.filter(x=>!PRE_RX.test(x.title||""));
+  }
+  function prereqHtml(t){
+    if(!hasPrereqs(t)) return "";
+    if(t.closed&&!(t.prereqs&&t.prereqs.length)) return "";   // closed tickets were left alone: no empty box
+    const ps=t.prereqs||[]; const done=ps.filter(x=>x.done).length; const scope=PRE_SCOPE[t.id]==="all"?"all":"one";
+    let h='<div class="pre-box"><div class="pre-h">Prerequisites <span class="pre-n">'+done+'/'+ps.length+'</span></div>';
+    if(!ps.length) h+='<div class="pre-empty">'+(t.closed?'No prerequisites.':'Adding the standard prerequisites…')+'</div>';
+    ps.forEach((x,i)=>{
+      const custom=PRE_STD.indexOf(preNorm(x.title))<0;
+      h+='<div class="pre-item'+(x.done?' done':'')+'"><label><input type="checkbox"'+(x.done?' checked':'')+(x._tmp?' disabled':'')+' data-pret="'+esc(t.id)+'" data-prei="'+i+'"><span class="pre-lab">'+esc((x.title||"").replace(PRE_RX,""))+(x._tmp?' · saving…':'')+'</span></label>'
+        +(custom&&!x._tmp?'<span class="pre-cu">custom</span><button class="pre-ic" data-prerename="'+esc(t.id)+'|'+i+'" title="Rename">✎</button><button class="pre-ic" data-preremove="'+esc(t.id)+'|'+i+'" title="Remove from this ticket">✕</button>':'')+'</div>';
+    });
+    h+='<div class="pre-add"><input type="text" placeholder="New prerequisite, e.g. Collect cancelled cheque" data-preinput="'+esc(t.id)+'"><button data-preadd="'+esc(t.id)+'">Add</button></div>'
+      +'<div class="pre-scope"><label><input type="radio" name="prescope-'+esc(t.id)+'" data-prescope="'+esc(t.id)+'" value="one"'+(scope==="one"?' checked':'')+'> Just this ticket</label>'
+      +'<label><input type="radio" name="prescope-'+esc(t.id)+'" data-prescope="'+esc(t.id)+'" value="all"'+(scope==="all"?' checked':'')+'> All OTA listing tickets</label></div>';
+    return h+'</div>';
+  }
+  async function togglePrereq(t,x){
+    if(!x.id){ toast("This prerequisite is still saving — try again in a moment","err"); return; }
+    const old=x.done; x.done=!old; flashId=t.id; render();
+    const lab=(x.title||"").replace(PRE_RX,"");
+    try{ await doWrite(updateTaskArgs(x.id,{hs_task_status:x.done?"COMPLETED":"NOT_STARTED"})); toast(x.done?"Prerequisite done":"Prerequisite reopened","ok"); mirrorToDeal(t,(x.done?"Prerequisite done: ":"Prerequisite reopened: ")+lab); }
+    catch(e){ x.done=old; render(); toast("Couldn't update prerequisite: "+e.message,"err"); }
+  }
+  async function addPrereq(t,label,scope){
+    label=String(label||"").replace(PRE_RX,"").trim(); if(!label) return;
+    if(scope==="all"){
+      lastEditTs=Date.now(); savingCount++; setSync("saving","Saving…");
+      try{
+        const r=await window.cowork.callMcpTool("prereq_template_add",{label:label});
+        const c=r&&r.structuredContent; if(!c||!c.ok) throw new Error((c&&c.message)||"not saved");
+        if(c.items) PRE_TPL=c.items;
+        toast(c.already?"Already on the list — adding it wherever it's missing":"Adding to all open OTA listing tickets…","ok");
+        savingCount--; afterSave();
+        await runPrereqSync(true);
+      }catch(e){ savingCount--; afterSave(); toast("Couldn't add prerequisite: "+(e&&e.message||e),"err"); }
+      return;
+    }
+    if((t.prereqs||[]).some(x=>preNorm(x.title)===preNorm(label))){ toast("That prerequisite is already on this ticket","err"); return; }
+    const title=PRE_PREFIX+label;
+    const tmp={id:null,title:title,done:false,due:null,_tmp:true};
+    t.prereqs=(t.prereqs||[]).concat([tmp]); flashId=t.id; render();
+    try{
+      const args={createRequest:{objects:[{objectType:"tasks",properties:{hs_task_subject:title,hs_task_status:"NOT_STARTED",hubspot_owner_id:OWNER},associations:[{targetObjectId:Number(t.id),targetObjectType:"tickets"}]}]},confirmationStatus:"CONFIRMED"};
+      const r=await doWrite(args); const nid=newIdFrom(r); tmp.id=nid; tmp._tmp=false;
+      (pendingAdds[t.id]=pendingAdds[t.id]||[]).push({id:nid,title:title,done:false,due:null,addedAt:Date.now()});
+      render(); toast("Prerequisite added","ok"); mirrorToDeal(t,"Prerequisite added: "+label);
+    }catch(e){ t.prereqs=(t.prereqs||[]).filter(x=>x!==tmp); render(); toast("Couldn't add prerequisite: "+e.message,"err"); }
+  }
+  async function removePrereq(t,idx){
+    const x=(t.prereqs||[])[idx]; if(!x||!x.id) return;
+    const label=(x.title||"").replace(PRE_RX,"");
+    if(!confirm('Remove "'+label+'" from this ticket?')) return;
+    const tplItem=PRE_TPL.find(it=>it.custom&&preNorm(it.label)===preNorm(label));
+    const fromList=!!tplItem&&confirm('"'+label+'" is also on the list that is added to all OTA listing tickets.\n\nOK = stop adding it to tickets from now on (tickets that already have it keep it).\nCancel = keep it on the list.');
+    t.prereqs=(t.prereqs||[]).filter(p=>p!==x); flashId=t.id; render();
+    try{
+      const r=await window.cowork.callMcpTool("prereq_remove",{taskId:x.id}); const c=r&&r.structuredContent;
+      if(!c||!c.ok) throw new Error((c&&c.message)||"not removed");
+      REMOVED_TASKS.add(String(x.id)); if(pendingAdds[t.id]) pendingAdds[t.id]=pendingAdds[t.id].filter(p=>String(p.id)!==String(x.id));
+      toast("Prerequisite removed","ok"); mirrorToDeal(t,"Prerequisite removed: "+label);
+      if(fromList){
+        const r2=await window.cowork.callMcpTool("prereq_template_remove",{key:tplItem.key}); const c2=r2&&r2.structuredContent;
+        if(c2&&c2.ok){ if(c2.items) PRE_TPL=c2.items; toast("It won't be added to other tickets any more","ok"); } else toast("Couldn't update the list: "+((c2&&c2.message)||""),"err");
+      }
+    }catch(e){ t.prereqs=(t.prereqs||[]).concat([x]); render(); toast("Couldn't remove prerequisite: "+(e&&e.message||e),"err"); }
+  }
+  function startPrereqRename(btn){
+    const [tid,ii]=btn.dataset.prerename.split("|"); const t=TMAP[tid]; const x=t&&(t.prereqs||[])[+ii]; if(!x||!x.id) return;
+    const item=btn.closest(".pre-item"); const lab=item&&item.querySelector("label"); if(!lab) return;
+    const input=document.createElement("input"); input.type="text"; input.className="ttedit pre-edit"; input.value=(x.title||"").replace(PRE_RX,"");
+    let done=false; const commit=(saveIt)=>{ if(done) return; done=true; if(saveIt) renamePrereq(t,x,input.value); else render(); };
+    input.onkeydown=(e)=>{ e.stopPropagation(); if(e.key==="Enter"){ e.preventDefault(); commit(true); } else if(e.key==="Escape"){ e.preventDefault(); commit(false); } };
+    input.onblur=()=>commit(true);
+    const row=btn.closest(".row"); if(row) row.__rh=null;   // edited in place: let the next redraw refresh this row
+    lab.style.display="none"; item.querySelectorAll(".pre-ic,.pre-cu").forEach(e=>e.style.display="none");
+    lab.after(input); input.focus(); input.select();
+  }
+  async function renamePrereq(t,x,v){
+    v=String(v||"").replace(PRE_RX,"").trim(); const old=x.title;
+    if(!v||PRE_PREFIX+v===old){ render(); return; }
+    x.title=PRE_PREFIX+v; flashId=t.id; render();
+    try{ await doWrite(updateTaskArgs(x.id,{hs_task_subject:x.title})); toast("Prerequisite renamed","ok"); mirrorToDeal(t,"Prerequisite renamed to: "+v); }
+    catch(e){ x.title=old; render(); toast("Couldn't rename prerequisite: "+e.message,"err"); }
+  }
+  // Ask the server to give open tickets any prerequisites they don't have yet (after load, then every 10 min).
+  let preSyncAt=0, preSyncing=false;
+  async function runPrereqSync(force){
+    if(preSyncing) return; if(!force&&Date.now()-preSyncAt<600000) return;
+    preSyncing=true; preSyncAt=Date.now(); let added=0;
+    try{ for(let i=0;i<40;i++){ const r=await window.cowork.callMcpTool("prereq_sync",{}); const c=r&&r.structuredContent; if(!c||!c.ok) break; if(c.items) PRE_TPL=c.items; added+=c.added||0; if(!c.more) break; } }catch(e){}
+    preSyncing=false;
+    if(added) load(true);
+  }
+
   async function setType(t,type){
     const old=t.type; if(type===old) return;
     t.type=type; flashId=t.id; render();
@@ -675,7 +1346,7 @@
   }
 
   // ----- description + notes, lazy-loaded per ticket and cached across refreshes -----
-  function stripHtml(s){ return String(s||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim(); }
+  function stripHtml(s){ s=String(s||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&"); s=s.replace(/\[SB[N]?\]by=[\s\S]*$/i,""); return s.replace(/\s+/g," ").trim(); }
   function fmtNoteDate(s){ if(!s) return ""; const d=new Date(s); if(isNaN(d)) return ""; return d.toLocaleDateString([], {month:"short",day:"numeric"})+" "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); }
   async function loadDetails(id){
     const d=detailsCache[id]||(detailsCache[id]={content:"",notes:[],loaded:false,loading:false});
@@ -685,25 +1356,131 @@
       const co=jsonResult(cr); try{ d.content=(co.objects[0].properties.content)||""; }catch(e){ d.content=""; }
       const nr=await window.cowork.callMcpTool(STOOL,{objectType:"notes",filterGroups:[{associatedWith:[{objectType:"tickets",operator:"EQUAL",objectIdValues:[Number(id)]}]}],properties:["hs_note_body","hs_body_preview","hs_timestamp","hs_createdate"],limit:50,sorts:[{propertyName:"hs_createdate",direction:"DESCENDING"}]});
       const no=jsonResult(nr); const arr=(no&&no.results)||[];
-      d.notes=arr.map(x=>{const p=x.properties||{};return {id:String(x.id),body:stripHtml(p.hs_note_body||p.hs_body_preview||""),ts:(p.hs_createdate||p.hs_timestamp||"")};});
+      // (activity-log entries that sit on a ticket are not notes someone wrote — skip them)
+      d.notes=arr.filter(x=>!/\[SB\]by=/.test((x.properties&&x.properties.hs_note_body)||"")).map(x=>{const p=x.properties||{};return {id:String(x.id),body:stripHtml(p.hs_note_body||p.hs_body_preview||""),ts:(p.hs_createdate||p.hs_timestamp||"")};});
     }catch(e){ d.error=String(e&&e.message||e); }
     d.loaded=true; d.loading=false; render();
   }
+  // ---------- @mentions (ticket notes & descriptions) ----------
+  // Typing "@" in a ticket's note box or description opens a searchable list of HubSpot users. Mentions
+  // live in the text as "@Full Name", so they survive every save / sync; on save the people mentioned
+  // are sent to HubSpot as mentioned on the note, which is what triggers HubSpot's notification.
+  let USERS=[], usersLoading=false;
+  async function loadUsers(){
+    if(USERS.length||usersLoading) return; usersLoading=true;
+    try{ const r=await window.cowork.callMcpTool("list_users",{}); const u=r&&r.structuredContent&&r.structuredContent.users; if(Array.isArray(u)) USERS=u; }catch(e){}
+    usersLoading=false; refreshMentionPop();
+  }
+  const MENTION_PICKS={};   // field key -> {name(lower) -> user id} chosen from the list (tells apart same names)
+  function mentionField(el){ return !!(el&&el.matches&&el.matches("textarea.desc,input[data-noteinput],input[data-psnoteinput],textarea[data-pseditbox]")); }
+  function mentionKey(el){ return el.dataset.desc?("d:"+el.dataset.desc):el.dataset.pseditbox?("pe:"+state.psSelected+":"+el.dataset.pseditbox):el.dataset.psnoteinput?("p:"+state.psSelected+":"+el.dataset.psnoteinput):("n:"+el.dataset.noteinput); }
+  // People mentioned in a text = users whose "@Full Name" appears in it (longest names first).
+  function mentionsIn(text,key){
+    const low=String(text||"").toLowerCase(), picks=(key&&MENTION_PICKS[key])||{}, out=[], seen=new Set();
+    USERS.slice().sort((a,b)=>b.name.length-a.name.length).forEach(u=>{
+      const nm=u.name.toLowerCase(); if(low.indexOf("@"+nm)<0) return;
+      const id=picks[nm]||u.id; if(seen.has(nm)) return; seen.add(nm);
+      const user=USERS.find(x=>x.id===id)||u; out.push(user);
+    });
+    return out;
+  }
+  // Highlight "@Full Name" for known users in already-escaped text.
+  function markMentions(html){
+    if(!USERS.length||String(html).indexOf("@")<0) return html;
+    let out=html;
+    USERS.slice().sort((a,b)=>b.name.length-a.name.length).forEach(u=>{
+      const tag="@"+esc(u.name); const re=new RegExp(tag.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![^<]*</span>)","gi");
+      out=out.replace(re,m=>'<span class="mention">'+m+'</span>');
+    });
+    return out;
+  }
+  let MPOP=null;   // {el, start, items, idx}
+  function mentionQuery(el){
+    const pos=el.selectionStart; if(pos==null) return null;
+    const before=el.value.slice(0,pos); const m=before.match(/(^|\s)@([^@\n]{0,40})$/);
+    return m?{start:pos-m[2].length-1,q:m[2]}:null;
+  }
+  function closeMentionPop(){ if(MPOP&&MPOP.box) MPOP.box.remove(); MPOP=null; }
+  function refreshMentionPop(){ if(MPOP&&MPOP.el) showMentionPop(MPOP.el); }
+  function showMentionPop(el){
+    const mq=mentionQuery(el); if(!mq){ closeMentionPop(); return; }
+    if(!USERS.length){ loadUsers(); }
+    const raw=mq.q.toLowerCase(), q=raw.trim();
+    // A finished mention ("@Full Name " followed by more text) is not a search — keep the list closed.
+    if(USERS.some(u=>{ const n=u.name.toLowerCase(); return raw.startsWith(n+" ")||raw.startsWith(n+",")||raw.startsWith(n+"."); })){ closeMentionPop(); return; }
+    const items=USERS.filter(u=>!q||u.name.toLowerCase().indexOf(q)>-1||(u.email||"").toLowerCase().indexOf(q)>-1).slice(0,8);
+    // No match once there's a space means the user is just typing normal text after an "@".
+    if(USERS.length&&!items.length&&/\s/.test(raw)){ closeMentionPop(); return; }
+    let box=MPOP&&MPOP.box; if(!box){ box=document.createElement("div"); box.className="mention-pop"; document.body.appendChild(box); }
+    const prevIdx=(MPOP&&MPOP.el===el&&MPOP.q===mq.q)?MPOP.idx:0;
+    MPOP={el:el,start:mq.start,q:mq.q,items:items,idx:Math.min(prevIdx,Math.max(items.length-1,0)),box:box};
+    box.innerHTML=!USERS.length?'<div class="mention-empty">Loading HubSpot users…</div>':(!items.length?'<div class="mention-empty">No matching user</div>':
+      items.map((u,i)=>'<div class="mention-item'+(i===MPOP.idx?' on':'')+'" data-mi="'+i+'"><b>'+esc(u.name)+'</b> <span>'+esc(u.email||"")+'</span></div>').join(""));
+    const r=el.getBoundingClientRect();
+    box.style.left=Math.max(8,Math.min(r.left,window.innerWidth-330))+"px";
+    const below=r.bottom+4, h=box.offsetHeight;
+    box.style.top=(below+h>window.innerHeight&&r.top-h-4>0?(r.top-h-4):below)+"px";
+    box.querySelectorAll("[data-mi]").forEach(it=>it.onmousedown=e=>{ e.preventDefault(); pickMention(+it.dataset.mi); });
+  }
+  function pickMention(i){
+    if(!MPOP) return; const u=MPOP.items[i]; if(!u) return; const el=MPOP.el;
+    const end=el.selectionStart, ins="@"+u.name+" ";
+    el.value=el.value.slice(0,MPOP.start)+ins+el.value.slice(end);
+    const caret=MPOP.start+ins.length; el.setSelectionRange(caret,caret); el.focus();
+    const k=mentionKey(el); (MENTION_PICKS[k]=MENTION_PICKS[k]||{})[u.name.toLowerCase()]=u.id;
+    closeMentionPop();
+  }
+  document.addEventListener("input",e=>{ if(mentionField(e.target)) showMentionPop(e.target); },true);
+  document.addEventListener("focusin",e=>{ if(mentionField(e.target)) loadUsers(); },true);
+  document.addEventListener("focusout",e=>{ if(MPOP&&e.target===MPOP.el) setTimeout(()=>{ if(MPOP&&document.activeElement!==MPOP.el) closeMentionPop(); },150); },true);
+  window.addEventListener("scroll",()=>{ if(MPOP) closeMentionPop(); },{passive:true});
+  // Runs before the field's own Enter handler, so Enter picks a person instead of saving the note.
+  document.addEventListener("keydown",e=>{
+    if(!MPOP||e.target!==MPOP.el) return;
+    const n=MPOP.items.length;
+    if(e.key==="ArrowDown"&&n){ MPOP.idx=(MPOP.idx+1)%n; showMentionPop(MPOP.el); }
+    else if(e.key==="ArrowUp"&&n){ MPOP.idx=(MPOP.idx-1+n)%n; showMentionPop(MPOP.el); }
+    else if((e.key==="Enter"||e.key==="Tab")&&n){ pickMention(MPOP.idx); }
+    else if(e.key==="Escape"){ closeMentionPop(); }
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  },true);
+
   async function saveDesc(id,text){
     const d=detailsCache[id]||(detailsCache[id]={content:"",notes:[],loaded:true});
     const old=d.content; d.content=text; flashId=id;
-    try{ await doWrite(updateTicketArgs(id,{content:text})); toast("Description saved","ok"); mirrorToDeal(TMAP[id],"Description updated"); }
+    try{
+      await doWrite(updateTicketArgs(id,{content:text})); toast("Description saved","ok"); mirrorToDeal(TMAP[id],"Description updated");
+      // A description is a plain HubSpot field and can't notify anyone, so people newly mentioned in it
+      // get a short note on the ticket that mentions them (that note sends the HubSpot notification).
+      const before=new Set(mentionsIn(old).map(u=>u.id));
+      const added=mentionsIn(text,"d:"+id).filter(u=>!before.has(u.id));
+      if(added.length){
+        const excerpt=text.length>300?text.slice(0,300)+"…":text;
+        addNote(id,"Mentioned "+added.map(u=>"@"+u.name).join(", ")+" in the ticket description:\n\""+excerpt+"\"",added.map(u=>u.id));
+      }
+    }
     catch(e){ d.content=old; render(); toast("Couldn't save description: "+e.message,"err"); }
   }
-  async function addNote(id,body){
+  async function addNote(id,body,mentionIds){
     body=(body||"").trim(); if(!body) return;
+    const mentions=mentionIds||mentionsIn(body,"n:"+id).map(u=>u.id);
+    delete MENTION_PICKS["n:"+id];
     const d=detailsCache[id]||(detailsCache[id]={content:"",notes:[],loaded:true});
-    const tmp={id:null,body:body,ts:new Date().toISOString(),_tmp:true};
+    const by=(window.boardUser&&window.boardUser())||"Raj";
+    const tmp={id:null,body:body,ts:new Date().toISOString(),by:by,sb:true,_tmp:true};
     d.notes=[tmp].concat(d.notes||[]); state.openDetails[id]=true; flashId=id; render();
     try{
-      const args={createRequest:{objects:[{objectType:"notes",properties:{hs_note_body:body,hs_timestamp:String(Date.now())},associations:[{targetObjectId:Number(id),targetObjectType:"tickets"}]}]},confirmationStatus:"CONFIRMED"};
-      const r=await doWrite(args); tmp.id=newIdFrom(r); tmp._tmp=false; render(); toast("Note added","ok"); mirrorToDeal(TMAP[id],"Note added",body);
-    }catch(e){ d.notes=(d.notes||[]).filter(n=>n!==tmp); render(); toast("Couldn't add note: "+e.message,"err"); }
+      // Tagged as a Smart Board note (hidden [SBN] marker) so the report can show only board notes.
+      lastEditTs=Date.now(); savingCount++; setSync("saving","Saving…");
+      const r=await window.cowork.callMcpTool("add_ticket_note",{ticketId:id,body:body,mentions:mentions});
+      savingCount--; afterSave();
+      const sc=r&&r.structuredContent;
+      if(!sc||!sc.ok) throw new Error((sc&&sc.message)||"HubSpot rejected the note");
+      tmp.id=sc.id||null; tmp.ts=sc.ts||tmp.ts; tmp._tmp=false;
+      delete OTANOTES[id]; loadOtaNotes();   // refresh the report's note cache for this ticket
+      render(); toast("Note added","ok"); mirrorToDeal(TMAP[id],"Note added",body);
+    }catch(e){ d.notes=(d.notes||[]).filter(n=>n!==tmp); render(); toast("Couldn't add note: "+(e&&e.message||e),"err"); }
   }
   function detailsBlock(t){
     const openD=!!state.openDetails[t.id]; const d=detailsCache[t.id];
@@ -713,12 +1490,12 @@
       if(!d||!d.loaded){ h+='<div class="dhint">Loading…</div>'; }
       else {
         h+='<div><div class="dlbl">Description</div>'
-          +'<textarea class="desc" data-desc="'+esc(t.id)+'" placeholder="Add a description…">'+esc(d.content||"")+'</textarea>'
+          +'<textarea class="desc" data-desc="'+esc(t.id)+'" placeholder="Add a description… (type @ to mention someone)">'+esc(d.content||"")+'</textarea>'
           +'<div><button class="dsave" data-descsave="'+esc(t.id)+'">Save description</button></div></div>';
         h+='<div><div class="dlbl">Notes</div>';
-        if((d.notes||[]).length){ h+='<div class="notelist">'+d.notes.map(n=>'<div class="note"><div class="nbody">'+esc(n.body)+'</div><div class="nmeta">'+esc(fmtNoteDate(n.ts))+(n._tmp?' · saving…':'')+'</div></div>').join("")+'</div>'; }
+        if((d.notes||[]).length){ h+='<div class="notelist">'+d.notes.map(n=>'<div class="note"><div class="nbody">'+markMentions(esc(n.body))+'</div><div class="nmeta">'+esc(fmtNoteDate(n.ts))+(n._tmp?' · saving…':'')+'</div></div>').join("")+'</div>'; }
         else { h+='<div class="dhint">No notes yet.</div>'; }
-        h+='<div class="addnote"><input type="text" placeholder="Write a note…" data-noteinput="'+esc(t.id)+'"><button data-notesave="'+esc(t.id)+'">Add note</button></div>';
+        h+='<div class="addnote"><input type="text" placeholder="Write a note… (type @ to mention someone)" data-noteinput="'+esc(t.id)+'"><button data-notesave="'+esc(t.id)+'">Add note</button></div>';
         h+='</div>';
       }
       h+='</div>';
@@ -727,7 +1504,74 @@
     return h;
   }
 
+  // ----- OTA listing tracker -----
+  const OTA_STAGES=[["shell","Shell created"],["qc","Sent for QC"],["live","Live"],["integrated","Integrated"]];
+  function isOtaTicket(t){ return (t&&t.type||"").trim().toLowerCase()==="ota listing"; }
+  // Effective stage state for one OTA (task). Board metadata wins; otherwise derive from the
+  // HubSpot task — a task already completed in HubSpot shows as a finished OTA.
+  function otaState(t,x){
+    const m=OTA[t.id]&&x.id&&OTA[t.id][x.id];
+    if(m) return {shell:!!m.shell,qc:!!m.qc,live:!!m.live,integrated:!!m.integrated,done:!!m.done,sentTs:m.sentTs||"",shellAt:m.shellAt||"",qcAt:m.qcAt||"",liveAt:m.liveAt||"",integratedAt:m.integratedAt||"",shellBy:m.shellBy||"",qcBy:m.qcBy||"",liveBy:m.liveBy||"",integratedBy:m.integratedBy||"",doneBy:m.doneBy||""};
+    // Derived from a HubSpot task already completed before the tracker existed: use its completion date.
+    if(x.done) return {shell:true,qc:true,live:true,integrated:false,done:true,derived:true,sentTs:x.completed||"",shellAt:"",qcAt:"",liveAt:x.completed||"",integratedAt:"",shellBy:"",qcBy:"",liveBy:"",integratedBy:""};
+    return {shell:false,qc:false,live:false,integrated:false,done:false,sentTs:"",shellAt:"",qcAt:"",liveAt:"",integratedAt:"",shellBy:"",qcBy:"",liveBy:"",integratedBy:""};
+  }
+  function otaCount(s){ return (s.shell?1:0)+(s.qc?1:0)+(s.live?1:0)+(s.integrated?1:0); }
+  function otaGroupHtml(t,x,xi){
+    const s=otaState(t,x);
+    const n=otaCount(s), pct=Math.round(n/4*100);
+    const key=t.id+"|"+(x.id||("i"+xi));
+    const open=!!state.openOta[key];
+    const badge=s.done?'<span class="ota-badge live">'+(s.integrated?'Integrated ✓':'Live ✓')+'</span>':(n===0?'<span class="ota-badge new">Not started</span>':'<span class="ota-badge prog">'+esc(otaStatusText(s))+'</span>');
+    let h='<div class="ota-g'+(s.done?' done':'')+(open?' open':'')+'" data-otakey="'+esc(key)+'">';
+    h+='<div class="ota-h" data-otatog="'+esc(key)+'"><span class="chev">▾</span>'
+      +'<span class="ota-name">'+esc(x.title||"OTA")+(x._tmp?' · saving…':'')+'</span>'+(x._tmp?'':'<button class="ota-rename" data-otarename="'+esc(t.id)+'|'+xi+'" title="Rename this OTA">✎</button>')
+      +'<span class="ota-hmeta"><span class="ota-mini"><span style="width:'+pct+'%"></span></span>'
+      +'<span class="ota-frac">'+n+'/4</span>'+badge+'</span></div>';
+    h+='<div class="ota-body">';
+    OTA_STAGES.forEach((st,si)=>{
+      const on=!!s[st[0]];
+      const lock=(s.done&&st[0]!=="integrated")||x._tmp;   // completed OTAs: only Integrated can still be ticked
+      h+='<label class="ota-stage'+(on?' on':'')+'">'
+        +'<input type="checkbox"'+(on?' checked':'')+(lock?' disabled':'')+' data-otastage="'+esc(key)+'" data-otast="'+st[0]+'">'
+        +'<span class="ota-step-n">'+(si+1)+'</span><span>'+esc(st[1])+'</span></label>';
+    });
+    if(s.done){
+      h+='<div class="ota-donemsg">✓ Completed &amp; sent to HubSpot'+(s.sentTs?'<span class="t">· '+esc(fmtNoteDate(s.sentTs))+'</span>':'')+'</div>';
+    } else if(n===4 && x.id){
+      h+='<button class="ota-complete" data-otadone="'+esc(key)+'">Mark complete &amp; close OTA →</button>';
+    }
+    h+='</div></div>';
+    return h;
+  }
+  function otaTrackerHtml(t){
+    const done=t.tasks.filter(x=>otaState(t,x).done).length, total=t.tasks.length;
+    let h='<div class="prog"><div class="prog-top"><span class="lab">OTAs</span>'
+      +'<span style="color:var(--muted)">'+done+'/'+total+' live</span>'
+      +'<button class="addbtn" data-addopen="'+esc(t.id)+'">＋ add OTA</button></div>';
+    h+='<div class="ota-wrap">';
+    if(total){ t.tasks.forEach((x,xi)=>{ h+=otaGroupHtml(t,x,xi); }); }
+    else { h+='<div style="font-size:11.5px;color:var(--faint);padding:2px 2px 0">No OTAs yet — add one to start tracking Shell → QC → Live → Integrated.</div>'; }
+    h+='</div>';
+    h+='<div class="addrow'+(state.openTasks["add_"+t.id]?' open':'')+'" id="add-'+esc(t.id)+'">'
+      +'<input type="text" placeholder="New OTA (e.g. Agoda)…" data-addinput="'+esc(t.id)+'">'
+      +'<button data-addsave="'+esc(t.id)+'">Add OTA</button></div>';
+    h+='</div>';
+    return h;
+  }
+
+  // Rows are rebuilt only when something they show changed (ticket fields, tasks, OTA progress, open panels,
+  // details/notes, flash, date). Rebuilding all ~190 rows on every action/sync was most of each redraw.
+  const ROWCACHE=new Map();
   function ticketRow(t,rank){
+    const sig=JSON.stringify([t.subject,t.hotel,t.stage,t.pri,t.target,t.type,t.owner||"",TEAM.length,t.prereqs||[],PRE_SCOPE[t.id]||"",t.closed,t.age,t.tasks,rank,flashId===t.id,
+      !!state.openTasks[t.id],!!state.openTasks["add_"+t.id],!!state.openDetails[t.id],detailsCache[t.id]||null,OTA[t.id]||null,
+      Object.keys(state.openOta).filter(k=>state.openOta[k]&&k.indexOf(t.id+"|")===0),USERS.length,todayStr()]);
+    const ck=t.id+"|"+rank; let hit=ROWCACHE.get(ck);
+    if(!(hit&&hit.sig===sig)){ hit={sig:sig,html:ticketRowBuild(t,rank)}; ROWCACHE.set(ck,hit); }
+    return rowSlot(ck,hit.html);
+  }
+  function ticketRowBuild(t,rank){
     const p=PRI[t.pri]||PRI.NONE;
     const due=fmtDue(t.target);
     const done=t.tasks.filter(x=>x.done).length, total=t.tasks.length;
@@ -737,29 +1581,34 @@
     html+='<div class="main">';
     html+='<a class="name" href="'+HS+esc(t.id)+'" target="_blank" rel="noopener">'+esc(t.subject)+'<span class="ext">↗ HubSpot</span></a>';
     html+='<div class="meta">'+(t.hotel?'<span class="hotel">'+esc(t.hotel)+'</span>':'<span style="color:var(--faint)">No linked deal</span>')+'</div>';
-    html+='<div class="controls">'+statusSelect(t)+prioritySelect(t)+typeSelect(t)+dateInput(t)+'</div>';
-    html+='<div class="prog">';
-    if(total>0){
-      const pct=Math.round(done/total*100);
-      html+='<div class="prog-top"><span class="chev" data-tasks="'+esc(t.id)+'">▾</span>'
-        +'<span data-tasks="'+esc(t.id)+'" style="cursor:pointer">Tasks '+done+'/'+total+'</span>'
-        +'<span class="prog-bar"><span class="prog-fill" style="width:'+pct+'%"></span></span>'
-        +'<button class="addbtn" data-addopen="'+esc(t.id)+'">＋ task</button></div>';
+    html+='<div class="controls">'+statusSelect(t)+prioritySelect(t)+typeSelect(t)+dateInput(t)+ownerSelect(t)+'</div>';
+    html+=prereqHtml(t);
+    if(isOtaTicket(t)){
+      html+=otaTrackerHtml(t);
     } else {
-      html+='<div class="prog-top"><span style="color:var(--faint)">No tasks</span><button class="addbtn" data-addopen="'+esc(t.id)+'">＋ add task</button></div>';
+      html+='<div class="prog">';
+      if(total>0){
+        const pct=Math.round(done/total*100);
+        html+='<div class="prog-top"><span class="chev" data-tasks="'+esc(t.id)+'">▾</span>'
+          +'<span data-tasks="'+esc(t.id)+'" style="cursor:pointer">Tasks '+done+'/'+total+'</span>'
+          +'<span class="prog-bar"><span class="prog-fill" style="width:'+pct+'%"></span></span>'
+          +'<button class="addbtn" data-addopen="'+esc(t.id)+'">＋ task</button></div>';
+      } else {
+        html+='<div class="prog-top"><span style="color:var(--faint)">No tasks</span><button class="addbtn" data-addopen="'+esc(t.id)+'">＋ add task</button></div>';
+      }
+      html+='<div class="tasks'+(open?' open':'')+'" id="tasks-'+esc(t.id)+'">';
+      t.tasks.forEach((x,xi)=>{
+        const dd=x.due?fmtDate(x.due):"";
+        html+='<div class="task'+(x.done?' done':'')+'">'
+          +'<input type="checkbox"'+(x.done?' checked':'')+(x._tmp?' disabled':'')+' data-tt="'+esc(t.id)+'" data-ti="'+xi+'">'
+          +'<span class="ttitle'+(x._tmp?'':' tedit')+'" data-tt="'+esc(t.id)+'" data-ti="'+xi+'" title="Click to edit">'+esc(x.title)+'</span>'+(dd?'<span class="tdue">'+dd+'</span>':'')+'</div>';
+      });
+      html+='</div>';
+      html+='<div class="addrow'+(state.openTasks["add_"+t.id]?' open':'')+'" id="add-'+esc(t.id)+'">'
+        +'<input type="text" placeholder="New task title…" data-addinput="'+esc(t.id)+'">'
+        +'<button data-addsave="'+esc(t.id)+'">Add</button></div>';
+      html+='</div>';
     }
-    html+='<div class="tasks'+(open?' open':'')+'" id="tasks-'+esc(t.id)+'">';
-    t.tasks.forEach((x,xi)=>{
-      const dd=x.due?fmtDate(x.due):"";
-      html+='<div class="task'+(x.done?' done':'')+'">'
-        +'<input type="checkbox"'+(x.done?' checked':'')+(x._tmp?' disabled':'')+' data-tt="'+esc(t.id)+'" data-ti="'+xi+'">'
-        +'<span class="ttitle'+(x._tmp?'':' tedit')+'" data-tt="'+esc(t.id)+'" data-ti="'+xi+'" title="Click to edit">'+esc(x.title)+'</span>'+(dd?'<span class="tdue">'+dd+'</span>':'')+'</div>';
-    });
-    html+='</div>';
-    html+='<div class="addrow'+(state.openTasks["add_"+t.id]?' open':'')+'" id="add-'+esc(t.id)+'">'
-      +'<input type="text" placeholder="New task title…" data-addinput="'+esc(t.id)+'">'
-      +'<button data-addsave="'+esc(t.id)+'">Add</button></div>';
-    html+='</div>';
     html+=detailsBlock(t);
     html+='</div>';
     html+='<div class="right">';
@@ -803,8 +1652,684 @@
     return h+'</div>';
   }
 
+  // Activity feed: who did what, newest first (from the [SB] trail in deal notes).
+  function fmtWhen(ts){
+    if(!ts) return ""; const d=new Date(ts); if(isNaN(d)) return "";
+    const diff=(Date.now()-d.getTime())/1000;
+    if(diff<60) return "just now";
+    if(diff<3600) return Math.floor(diff/60)+"m ago";
+    if(diff<86400) return Math.floor(diff/3600)+"h ago";
+    return d.toLocaleDateString([], {month:"short",day:"numeric"})+" "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+  }
+  function userClass(name){
+    const names=[]; ACTIVITY.forEach(a=>{ if(names.indexOf(a.by)<0) names.push(a.by); });
+    const i=names.indexOf(name); return "u"+((i<0?0:i)%4);
+  }
+  function renderUserChip(){
+    const uc=document.getElementById("userchip"); if(!uc) return;
+    const u=(window.boardUser&&window.boardUser())||"";
+    const admin=(window.boardRole&&window.boardRole())==="admin";
+    uc.innerHTML = u ? ('<span class="who">👤 '+esc(u)+(admin?' <span class="rolebadge">ADMIN</span>':'')+'</span><span class="sw" id="switchuser">Switch</span>') : '';
+    const sw=document.getElementById("switchuser");
+    if(sw) sw.onclick=function(){ if(window.boardSwitchUser) window.boardSwitchUser(); };
+  }
+  // ----- Activity Logs page (detailed history, admin-only, opened from the report) -----
+  function logRowsHtml(filterWho){
+    const rows=ACTIVITY.filter(a=>!filterWho||filterWho==="all"||a.by===filterWho);
+    if(!rows.length) return '<div class="empty">No activity recorded yet.</div>';
+    return rows.map(a=>'<div class="act-row"><span class="act-by '+userClass(a.by)+'">'+esc(a.by||"—")+'</span><span class="act-what">'+esc(a.action||"update")+' <span class="ticket">· '+esc(a.ticket||"")+'</span></span><span class="act-when">'+esc(fmtWhen(a.ts))+'</span></div>').join("");
+  }
+  function openActivityLogs(){
+    var ex=document.getElementById("logsmodal"); if(ex) ex.remove();
+    const me=(window.boardUser&&window.boardUser())||"";
+    const admin=(window.boardRole&&window.boardRole())==="admin";
+    if(!admin) return; // admin only
+    const people=[...new Set(ACTIVITY.map(a=>a.by))].filter(Boolean).sort();
+    const cur=state.logsWho||"all";
+    const m=document.createElement("div"); m.id="logsmodal";
+    const filt='<div class="logs-filter">'+[["all","All"]].concat(people.map(p=>[p,p])).map(o=>'<span class="chip'+(cur===o[0]?' on':'')+'" data-logswho="'+esc(o[0])+'">'+esc(o[1])+'</span>').join("")+'</div>';
+    m.innerHTML='<div class="logs-card"><div class="logs-h"><div><h2>📋 Activity Logs</h2><div class="logs-sub">Complete history of tasks &amp; changes · '+ACTIVITY.length+' entries · newest first</div></div><button class="logs-close" id="logsclose">✕ Close</button></div>'+filt+'<div class="logs-body" id="logsbody">'+logRowsHtml(cur)+'</div></div>';
+    document.body.appendChild(m);
+    document.getElementById("logsclose").onclick=function(){ m.remove(); };
+    m.onclick=function(e){ if(e.target===m) m.remove(); };
+    m.querySelectorAll("[data-logswho]").forEach(el=>el.onclick=function(){ state.logsWho=el.dataset.logswho; save(); document.getElementById("logsbody").innerHTML=logRowsHtml(state.logsWho); m.querySelectorAll("[data-logswho]").forEach(x=>x.classList.toggle("on", x.dataset.logswho===state.logsWho)); });
+  }
+
+  // Report: tickets closed & tasks completed in a chosen period, broken down by type.
+  function periodRange(key){
+    const now=new Date(), y=now.getFullYear(), m=now.getMonth(), d=now.getDate();
+    const iso=(dt)=>dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+    const dow=(now.getDay()+6)%7; // Monday=0
+    if(key==="custom"){
+      const f=state.reportFrom||iso(now), t=state.reportTo||iso(now);
+      const start=(f<=t)?f:t, end=(f<=t)?t:f; // tolerate reversed dates
+      return {start:start, end:end, label:"Custom"};
+    }
+    if(key==="today")     return {start:iso(new Date(y,m,d)),          end:iso(new Date(y,m,d)),        label:"Today"};
+    if(key==="yesterday") return {start:iso(new Date(y,m,d-1)),        end:iso(new Date(y,m,d-1)),      label:"Yesterday"};
+    if(key==="week")      return {start:iso(new Date(y,m,d-dow)),      end:iso(new Date(y,m,d-dow+6)),  label:"This week"};
+    if(key==="lastweek")  return {start:iso(new Date(y,m,d-dow-7)),    end:iso(new Date(y,m,d-dow-1)),  label:"Last week"};
+    if(key==="lastmonth") return {start:iso(new Date(y,m-1,1)),        end:iso(new Date(y,m,0)),        label:"Last month"};
+    return {start:iso(new Date(y,m,1)), end:iso(new Date(y,m+1,0)), label:"This month"}; // month (default)
+  }
+  function fmtClock(ts){ if(!ts) return ""; if(/^\d{4}-\d{2}-\d{2}$/.test(String(ts))) return ""; const d=new Date(ts); if(isNaN(d)) return ""; return d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); }
+  function fmtDayHeading(day){ const diff=dayDiff(todayStr(),day); if(diff===0) return "Today · "+fmtDate(day); if(diff===1) return "Yesterday · "+fmtDate(day); const p=day.split("-"); const dt=new Date(+p[0],+p[1]-1,+p[2]); return dt.toLocaleDateString([], {weekday:"short"})+" · "+fmtDate(day); }
+
+  // OTAs in progress — LIVE snapshot shown in the Tasks completed card: each in-progress OTA with
+  // S/Q/L dots and a status label. Not date-bound.
+  function otaStatusText(s){ const n=otaCount(s); if(n>=4) return "Ready to mark complete"; if(s.live) return "Live · integration pending"; if(s.qc) return "Sent for QC"; if(s.shell) return "Shell created"; return "Started"; }
+  function otaChipHtml(x,s,day,stg,extra){
+    const pill=(on,ch,lab)=>'<span class="rota-dot'+(on?' on':'')+'" title="'+lab+(on?' ✓':'')+'">'+ch+'</span>';
+    const ready=otaCount(s)>=4;
+    return '<span class="rota-chip"><span class="rota-name">'+esc(x.title||"OTA")+'</span>'
+      +'<span class="rota-dots">'+pill(s.shell,"S","Shell created")+pill(s.qc,"Q","Sent for QC")+pill(s.live,"L","Live")+pill(s.integrated,"I","Integrated")+'</span>'
+      +'<span class="rota-st'+(ready?' ready':'')+'">'+esc((stg==="qc"?"Sent for QC":stg==="shell"?"Shell created":otaStatusText(s))+(day?(' · '+fmtDate(day)):''))+(extra||'')+'</span></span>';
+  }
+  // Days on which an OTA's stage was ticked: the board's own stamps plus HubSpot property history.
+  function otaMoves(t,x,s){
+    const moves=[];
+    const dayOfTs=(ts)=>{ if(!ts) return ""; if(/^\d{4}-\d{2}-\d{2}$/.test(String(ts))) return String(ts); const dt=new Date(ts); return isNaN(dt)?"":localDay(dt); };
+    [["shell",s.shellAt,s.shellBy],["qc",s.qcAt,s.qcBy]].forEach(a=>{ const d=dayOfTs(a[1]); if(d) moves.push({stage:a[0],day:d,by:a[2]||""}); });
+    // Older stage ticks have no stamp: fall back to HubSpot history (date only, no person recorded).
+    (OTAEVENTS[t.id]||[]).forEach(e=>{ if(String(e.taskId)!==String(x.id)||(e.stage!=="shell"&&e.stage!=="qc")) return; if(!s[e.stage]) return; if(moves.some(m=>m.stage===e.stage)) return; const d=dayOfTs(e.ts); if(d) moves.push({stage:e.stage,day:d,by:""}); });
+    return moves;
+  }
+  // Unfinished OTAs. With a period R, keep only those whose stage changed inside it (o.day = latest such day).
+  function inProgressOtaTickets(R,who){
+    const rows=[];
+    TICKETS.forEach(t=>{
+      if(!isOtaTicket(t)||t.closed) return;
+      let inprog=(t.tasks||[]).map(x=>({x:x,s:otaState(t,x)})).filter(o=>R ? (o.s.shell||o.s.qc) : (!o.s.done && !o.s.live && (o.s.shell||o.s.qc)));
+      if(R){
+        // History is kept: an OTA that went live after the period still shows its Shell / QC step on
+        // the day it happened. Only OTAs already live by the end of the period move to OTA listed.
+        const dayOfTs=(ts)=>{ if(!ts) return ""; if(/^\d{4}-\d{2}-\d{2}$/.test(String(ts))) return String(ts); const d=new Date(ts); return isNaN(d)?"":localDay(d); };
+        inprog=inprog.filter(o=>{
+          if(!o.s.done&&!o.s.live) return true;
+          let ld=o.s.done?dayOfTs(o.x.completed||o.s.sentTs):dayOfTs(o.s.liveAt);
+          if(!ld){ const e=(OTAEVENTS[t.id]||[]).find(e=>String(e.taskId)===String(o.x.id)&&(e.stage==="live"||e.stage==="done")); ld=e?dayOfTs(e.ts):""; }
+          return !!ld && ld>R.end;
+        });
+        // Each OTA counts once, for the person who made its latest step in the period (so the per-person
+        // views add up to All); a step with no recorded person shows under All only.
+        inprog.forEach(o=>{ const ms=otaMoves(t,o.x,o.s).filter(m=>m.day>=R.start&&m.day<=R.end).sort((a,b)=>a.day.localeCompare(b.day)||(a.stage==="qc"?1:-1)); const mv=ms[ms.length-1]; o.day=mv?mv.day:""; o.stage=mv?mv.stage:""; o.by=mv?mv.by:""; });
+        inprog=inprog.filter(o=>o.day&&(!who||who==="all"||o.by===who));
+      }
+      if(inprog.length) rows.push({t:t,inprog:inprog});
+    });
+    rows.sort((a,b)=>((a.t.hotel||a.t.subject||"").localeCompare(b.t.hotel||b.t.subject||"")));
+    return rows;
+  }
+
+  // Notes — DATE-FILTERED: all Smart Board notes across EVERY ticket type (OTA Listing, OTA
+  // Optimization, CM Integration, …), grouped by day, newest first.
+  function noteItemHtml(it){
+    // Property services notes link to the property (deal); ticket notes link to the ticket.
+    const prop=esc(it.ps?it.ps.name:(it.ticket.hotel||it.ticket.subject||"—"));
+    const link=it.ps?(HS.replace("record/0-5","record/0-3")+esc(it.ps.id)):(HS+esc(it.ticket.id));
+    const tlabel=it.ps?("Property services · "+it.ps.kind):it.ticket.type;
+    const type=tlabel?('<span class="note-type">'+esc(tlabel)+'</span>'):'';
+    return '<div class="otaitem"><span class="otab note">Note'+(it.by?(' · '+esc(it.by)):'')+'</span>'
+      +'<div class="otaitem-body"><a class="otaitem-prop" href="'+link+'" target="_blank" rel="noopener">'+prop+'</a> '+type
+      +'<div class="otaitem-note">'+markMentions(esc((it.body||"").slice(0,400)))+((it.body||"").length>400?'…':'')+'</div></div>'
+      +'<span class="otaitem-time">'+esc(fmtClock(it.ts))+'</span></div>';
+  }
+  // Notes: ticket notes added through the board + Property services notes (Google ARI / Revenue mgmt),
+  // for the selected period and person ("all" = everyone).
+  function notesSection(R,who){
+    const inRange=(ts)=>{ if(!ts) return false; const d=new Date(ts); if(isNaN(d)) return false; const day=localDay(d); return day>=R.start&&day<=R.end; };
+    const byWho=(by)=>!who||who==="all"||by===who;
+    const items=[]; let loading=false;
+    TICKETS.forEach(t=>{
+      const notes=OTANOTES[t.id];
+      if(notes===null){ loading=true; return; }
+      if(Array.isArray(notes)) notes.forEach(n=>{ if(n.sb&&inRange(n.ts)&&byWho(n.by)) items.push({ts:n.ts,ticket:t,body:n.body,by:n.by}); });
+    });
+    if(propsLoading&&!propsLoaded) loading=true;
+    PROPS.forEach(p=>{
+      [["ari","Google ARI"],["rm","Revenue mgmt"]].forEach(k=>{
+        const sec=p.svc&&p.svc[k[0]];
+        ((sec&&sec.notes)||[]).forEach(n=>{ if(n.t&&inRange(n.ts)&&byWho(n.by)) items.push({ts:n.ts,ps:{id:p.id,name:p.name,kind:k[1]},body:n.t,by:n.by}); });
+      });
+    });
+    items.sort((a,b)=>(Date.parse(b.ts)||0)-(Date.parse(a.ts)||0));
+    const byDay={}; items.forEach(it=>{ const d=localDay(new Date(it.ts)); (byDay[d]||(byDay[d]=[])).push(it); });
+    const days=Object.keys(byDay).sort((a,b)=>b.localeCompare(a));
+    let h='<div class="repcard repcard-full"><div class="reph">Notes <b>'+items.length+'</b></div>';
+    h+='<div class="rephint" style="margin:0 0 6px">Notes added through the Smart Board across all ticket types and Property services, in <b>'+esc(R.label)+'</b> ('+R.start+' → '+R.end+'), newest first.</div>';
+    if(loading&&!days.length){ return h+'<div class="repempty">Loading notes…</div></div>'; }
+    if(!days.length){ return h+'<div class="repempty">No Smart Board notes in this period.</div></div>'; }
+    days.forEach(d=>{
+      h+='<div class="otaday"><div class="otaday-h">'+esc(fmtDayHeading(d))+' <span class="otaday-n">'+byDay[d].length+'</span></div>';
+      byDay[d].forEach(it=>{ h+=noteItemHtml(it); });
+      h+='</div>';
+    });
+    if(loading) h+='<div class="rota-note loading">Loading more…</div>';
+    return h+'</div>';
+  }
+
+  function reportHtml(){
+    const key=state.reportPeriod||"month", R=periodRange(key);
+    const admin=(window.boardRole&&window.boardRole())==="admin";
+    const who = admin ? (state.reportWho||"all") : "all";
+    const inR=(ds)=>ds&&ds>=R.start&&ds<=R.end;
+    let closedT=TICKETS.filter(t=>t.closed&&inR(t.target));
+    // Collapsed report: only the header (closed-ticket count) is shown, so skip all the other work.
+    if(state.reportOpen===false){
+      if(who!=="all"){
+        const ak=(a)=>a.id?("#"+a.id):((a.ticket||"")+"@@"+(a.deal||"")), cb={};
+        ACTIVITY.slice().sort((a,b)=>(Date.parse(b.ts)||0)-(Date.parse(a.ts)||0)).forEach(a=>{ if(a.action==="Status changed to Closed"){ const k=ak(a); if(!(k in cb)) cb[k]=a.by; } });
+        closedT=closedT.filter(t=>{ for(const k of ["#"+t.id,(t.subject||"")+"@@"+(t.hotel||""),(t.subject||"")+"@@"]) if(k in cb) return cb[k]===who; return false; });
+      }
+      const logsBtnC = admin ? '<button class="viewlogs-top" data-viewlogs="1" title="Open the detailed activity logs">📋 View Activity Logs</button>' : '';
+      return '<div class="panel"><div class="panel-h reportpanel-h" data-reporttoggle="1"><span class="chev">▸</span>📊<h2>Completed report</h2><span class="count" style="background:#16a34a">'+closedT.length+'</span><span class="hint">'+esc(R.label)+' · '+R.start+' → '+R.end+'</span>'+logsBtnC+'</div></div>';
+    }
+    // OTA-listing tasks don't count one by one: a property counts as ONE completion only when
+    // EVERY OTA on its ticket is live, dated by the day its last OTA went live.
+    let doneTasks=[]; TICKETS.forEach(t=>{ if(isOtaTicket(t)) return; (t.tasks||[]).forEach(x=>{ if(x.done&&inR(x.completed)) doneTasks.push({task:x,ticket:t}); });});
+    const dayOf=(ts)=>{ if(!ts) return ""; if(/^\d{4}-\d{2}-\d{2}$/.test(String(ts))) return String(ts); const d=new Date(ts); return isNaN(d)?"":localDay(d); };
+    const evLiveDay=(t,x)=>{ const e=(OTAEVENTS[t.id]||[]).find(e=>String(e.taskId)===String(x.id)&&e.stage==="live"); return e?dayOf(e.ts):""; };
+    // OTA listed: each OTA counts the moment it goes live (Live ticked or its task completed),
+    // dated by that day; it leaves "in progress" at the same time.
+    let otaListed=[]; TICKETS.forEach(t=>{
+      if(!isOtaTicket(t)) return;
+      const ts=t.tasks||[]; if(!ts.length) return;
+      const os=ts.map(x=>({x:x,s:otaState(t,x)}));
+      const liveN=os.filter(o=>o.s.done||o.s.live).length;
+      os.forEach(o=>{
+        if(!(o.s.done||o.s.live)) return;
+        const day=o.s.done?dayOf(o.x.completed||o.s.sentTs):(dayOf(o.s.liveAt)||evLiveDay(t,o.x));
+        if(day&&inR(day)) otaListed.push({ticket:t,x:o.x,day:day,total:ts.length,liveN:liveN,liveBy:o.s.liveBy,doneBy:o.s.doneBy});
+      });
+    });
+    // Who did each item — ONE rule for every view, so Raj + Shubham (+ "no name recorded") always equals All.
+    // Log entries are matched to the exact ticket (ticket id, else subject + property for older entries;
+    // subject alone only if an old entry's property couldn't be found). If several people logged the same
+    // thing (e.g. completed, reopened, completed again), the latest one counts.
+    const aKey=(a)=>a.id?("#"+a.id):((a.ticket||"")+"@@"+(a.deal||""));
+    const tKeys=(t)=>["#"+t.id,(t.subject||"")+"@@"+(t.hotel||""),(t.subject||"")+"@@"];
+    const closedBy={}, taskBy={};
+    ACTIVITY.slice().sort((a,b)=>(Date.parse(b.ts)||0)-(Date.parse(a.ts)||0)).forEach(a=>{   // newest first
+      const k=aKey(a); let m;
+      if(a.action==="Status changed to Closed"){ if(!(k in closedBy)) closedBy[k]=a.by; }
+      else if((m=a.action.match(/^(?:Task completed|OTA live):\s*(.*)$/))){ const kk=m[1].trim()+"|||"+k; if(!(kk in taskBy)) taskBy[kk]=a.by; }
+    });
+    const firstHit=(map,keys)=>{ for(const k of keys) if(k in map) return map[k]; return ""; };
+    const closedWho={}; closedT.forEach(t=>{ closedWho[t.id]=firstHit(closedBy,tKeys(t)); });
+    doneTasks.forEach(o=>{ o.by=firstHit(taskBy,tKeys(o.ticket).map(k=>(o.task.title||"")+"|||"+k)); });
+    otaListed.forEach(o=>{ o.by=o.doneBy||firstHit(taskBy,tKeys(o.ticket).map(k=>(o.x.title||"")+"|||"+k))||o.liveBy||""; });
+    const progRows=inProgressOtaTickets(R,who);
+    if(who!=="all"){
+      closedT=closedT.filter(t=>closedWho[t.id]===who);
+      doneTasks=doneTasks.filter(o=>o.by===who);
+      otaListed=otaListed.filter(o=>o.by===who);
+    }
+    // In the All view, show who did each item; anything with no recorded person is flagged.
+    const byTag=(n)=>who!=="all"?"":(n?(' · '+esc(n)):' · <span class="rtk-noname">no name recorded</span>');
+    const noName=closedT.filter(t=>!closedWho[t.id]).length+doneTasks.filter(o=>!o.by).length+otaListed.filter(o=>!o.by).length+progRows.reduce((n,r)=>n+r.inprog.filter(o=>!o.by).length,0);
+    const groupBy=(arr,fn)=>{const o={};arr.forEach(it=>{const k=fn(it)||"No type";(o[k]||(o[k]=[])).push(it);});return o;};
+    const closedByType=groupBy(closedT,t=>t.type);
+    const tasksByType=groupBy(doneTasks,o=>o.ticket.type);
+    const orderKeys=(obj)=>TYPE.concat(Object.keys(obj).filter(k=>TYPE.indexOf(k)<0)).filter(k=>obj[k]&&obj[k].length);
+
+    // OTAs done on a ticket = its completed tasks (Agoda, GO-MMT, …)
+    const otasDone=(t)=>{const d=(t.tasks||[]).filter(x=>x.done).map(x=>esc(x.title));return d.length?d.join(", "):"—";};
+    const renderTickets=(items)=>items.map(t=>'<div class="repdrill"><a class="repdrill-p" href="'+HS+esc(t.id)+'" target="_blank" rel="noopener">🏨 '+esc(t.hotel||"— No property —")+' <span class="repdrill-hs">↗</span></a><div class="repdrill-sub">'+esc(t.subject||"")+(t.target?(' · closed '+fmtDate(t.target)):'')+byTag(closedWho[t.id])+'</div><div class="repdrill-otas"><span class="repdrill-lbl">OTAs done:</span> '+otasDone(t)+'</div></div>').join("");
+    const renderOtaProps=(items)=>{ const bp={}; items.forEach(o=>{ (bp[o.ticket.id]||(bp[o.ticket.id]=[])).push(o); });
+      return Object.keys(bp).map(id=>bp[id]).sort((a,b)=>(a[0].ticket.hotel||"").localeCompare(b[0].ticket.hotel||"")).map(list=>{ const t=list[0].ticket, all=list[0].liveN>=list[0].total;
+        return '<div class="repdrill"><a class="repdrill-p" href="'+HS+esc(t.id)+'" target="_blank" rel="noopener">🏨 '+esc(t.hotel||"— No property —")+' <span class="repdrill-hs">↗</span></a> '+(all?'<span class="rtk-live">All OTAs live</span>':'<span class="rtk-prog">'+list[0].liveN+' of '+list[0].total+' OTAs live</span>')
+          +'<div class="repdrill-otas" style="margin-top:4px">'+list.slice().sort((a,b)=>a.day.localeCompare(b.day)).map(o=>'<span class="ritem ts">'+esc(o.x.title||"OTA")+' · '+fmtDate(o.day)+byTag(o.by)+'</span>').join(" ")+'</div></div>'; }).join(""); };
+    const renderTasks=(items)=>{ const bp={};items.forEach(o=>{const p=o.ticket.hotel||"— No property —";(bp[p]||(bp[p]=[])).push(o);});return Object.keys(bp).sort((a,b)=>a.localeCompare(b)).map(p=>'<div class="repdrill"><div class="repdrill-p">🏨 '+esc(p)+'</div><div class="repdrill-otas">'+bp[p].map(o=>'<span class="ritem ts">'+esc(o.task.title)+(o.task.completed?(' · '+fmtDate(o.task.completed)):'')+byTag(o.by)+'</span>').join(" ")+'</div></div>').join("");};
+
+    const card=(title,total,groupObj,kind,rowRenderer)=>{
+      let c='<div class="repcard"><div class="reph">'+title+' <b>'+total+'</b></div>';
+      const ks=orderKeys(groupObj);
+      if(!ks.length) return c+'<div class="repempty">None in this period</div></div>';
+      ks.forEach(k=>{
+        const items=groupObj[k], rk=kind+':'+k, ro=!!state.reportRows[rk];
+        c+='<div class="reptype'+(ro?' open':'')+'"><div class="reprow rexp" data-reprow="'+esc(rk)+'"><span class="chev">▾</span><span>'+esc(k)+'</span><span class="repn">'+items.length+'</span></div><div class="reptype-body">'+rowRenderer(items)+'</div></div>';
+      });
+      return c+'</div>';
+    };
+
+    // Tasks completed: "X completed + Y in progress (Total: Z)" and three categories, all for the
+    // selected period: OTA listing in progress, CM Integration, OTA listed (property fully live).
+    // Other ticket types' completed tasks follow under "Other" so nothing is dropped.
+    const tasksCard=()=>{
+      const isCM=(o)=>String(o.ticket.type||"").trim().toLowerCase()==="cm integration";
+      const cmItems=doneTasks.filter(isCM), otherItems=doneTasks.filter(o=>!isCM(o));
+      const doneN=doneTasks.length+otaListed.length;
+      const prog=progRows;
+      const histLoading=Object.keys(OTAEVENTS).some(id=>OTAEVENTS[id]===null);
+      const progN=prog.reduce((n,r)=>n+r.inprog.length,0);
+      const rows=prog;
+      const views=[["all","All",doneN+progN],["progress","OTA listing in progress",progN],["cm","CM Integration",cmItems.length],["listed","OTA listed",otaListed.length]];
+      if(otherItems.length) views.push(["other","Other",otherItems.length]);
+      let view=state.tasksView; if(!views.some(v=>v[0]===view)) view="all";
+      let c='<div class="repcard"><div class="reph">Tasks completed</div>';
+      c+='<div class="rtk-sum"><span class="rtk-g">'+doneN+' completed</span> + <span class="rtk-a">'+progN+' in progress</span> <span class="rtk-t">(Total: '+(doneN+progN)+')</span></div>';
+      c+='<div class="rtk-seg">'+views.map(v=>'<span class="chip'+(view===v[0]?' on':'')+'" data-tasksview="'+v[0]+'">'+v[1]+' '+v[2]+'</span>').join("")+'</div>';
+      const progHtml=()=>{
+        if(!rows.length) return '<div class="repempty">'+(histLoading?'Loading stage history…':'None in this period')+'</div>';
+        return rows.map(r=>{
+          const tot=(r.t.tasks||[]).length, live=(r.t.tasks||[]).filter(x=>{ const s=otaState(r.t,x); return s.done||s.live; }).length;
+          return '<div class="repdrill"><a class="repdrill-p" href="'+HS+esc(r.t.id)+'" target="_blank" rel="noopener">🏨 '+esc(r.t.hotel||"— No property —")+' <span class="repdrill-hs">↗</span></a>'
+            +'<div class="repdrill-sub">'+live+' of '+tot+' OTAs live'+(r.inprog.length?(' · '+r.inprog.length+' in progress'):'')+'</div>'
+            +(r.inprog.length?'<div class="rota-list">'+r.inprog.map(o=>otaChipHtml(o.x,o.s,o.day,o.stage,byTag(o.by))).join("")+'</div>':'')+'</div>';
+        }).join("");
+      };
+      const cmHtml=()=>cmItems.length?renderTasks(cmItems):'<div class="repempty">None in this period</div>';
+      const listedHtml=()=>otaListed.length?renderOtaProps(otaListed):'<div class="repempty">None in this period</div>';
+      const otherHtml=()=>{ const g=groupBy(otherItems,o=>o.ticket.type); return orderKeys(g).map(k=>'<div class="rtk-sub">'+esc(k)+' · '+g[k].length+'</div>'+renderTasks(g[k])).join(""); };
+      const sec=(title,n,html)=>'<div class="rtk-sec">'+title+' · '+n+'</div>'+html;
+      if(view==="progress") c+=progHtml();
+      else if(view==="cm") c+=cmHtml();
+      else if(view==="listed") c+=listedHtml();
+      else if(view==="other") c+=otherHtml();
+      else {
+        c+=sec("OTA listing in progress",progN,progHtml())+sec("CM Integration",cmItems.length,cmHtml())+sec("OTA listed",otaListed.length,listedHtml());
+        if(otherItems.length) c+=sec("Other",otherItems.length,otherHtml());
+      }
+      if(view==="all"||view==="progress") c+='<div class="rtk-hint">In progress lists OTAs now at Shell created or Sent for QC whose stage changed in the selected period. An OTA moves to OTA listed the day it goes live. Under a person filter, only stage changes recorded against that person show (changes made before names were recorded appear under All).'+(histLoading?' Loading stage history…':'')+'</div>';
+      return c+'</div>';
+    };
+
+    const openP=state.reportOpen!==false;
+    const periods=[["today","Today"],["yesterday","Yesterday"],["week","This week"],["lastweek","Last week"],["month","This month"],["lastmonth","Last month"],["custom","Custom"]];
+    const people=[...new Set(ACTIVITY.map(a=>a.by))].filter(Boolean).sort();
+    const whoTabs = admin ? [["all","All"]].concat(people.map(p=>[p,p])) : [];
+    const logsBtn = admin ? '<button class="viewlogs-top" data-viewlogs="1" title="Open the detailed activity logs">📋 View Activity Logs</button>' : '';
+    let h='<div class="panel"><div class="panel-h reportpanel-h" data-reporttoggle="1"><span class="chev">'+(openP?'▾':'▸')+'</span>📊<h2>Completed report</h2><span class="count" style="background:#16a34a">'+closedT.length+'</span><span class="hint">'+esc(R.label)+' · '+R.start+' → '+R.end+'</span>'+logsBtn+'</div>';
+    if(openP){
+      h+='<div class="panel-b"><div class="repchips">'+periods.map(p=>'<span class="chip'+(key===p[0]?' on':'')+'" data-report="'+p[0]+'">'+p[1]+'</span>').join("")+'</div>';
+      if(key==="custom"){
+        h+='<div class="repcustom"><label>From <input type="date" data-repfrom value="'+esc(R.start)+'"></label>'
+          +'<label>To <input type="date" data-repto value="'+esc(R.end)+'"></label>'
+          +'<span class="repcustom-note">Pick a start and end date</span></div>';
+      }
+      if(whoTabs.length){ h+='<div class="repwho"><span class="repwho-lbl">Show for</span>'+whoTabs.map(t=>'<span class="chip'+(who===t[0]?' on':'')+'" data-repwho="'+esc(t[0])+'">'+esc(t[1])+'</span>').join("")+'</div>'; }
+      h+='<div class="rephint">Click a type to see which properties &amp; OTAs it covers</div>';
+      if(who==="all"&&noName&&whoTabs.length) h+='<div class="rtk-nonote">⚠ '+noName+' item'+(noName===1?' has':'s have')+' no recorded person, so '+(noName===1?'it counts':'they count')+' under All only — marked “no name recorded” below.</div>';
+      h+='<div class="repgrid">'+card("Tickets closed",closedT.length,closedByType,"tk",renderTickets)+tasksCard()+notesSection(R,who)+'</div></div>';
+    }
+    return h+'</div>';
+  }
+
+  // ---------- Property services (admin only): Revenue Mgmt + Google ARI per property ----------
+  function psDefault(){ return {rm:{active:false,acts:[false,false,false],notes:[],sentSetup:false},ari:{steps:{be:false,ari:false,rp:false,mx:false,cm:false},notes:[],sentSetup:false}}; }
+  function migNotes(o){ let a=[]; if(o&&Array.isArray(o.notes)) a=o.notes.map(n=>({t:String((n&&(n.t||n.text))||""),ts:(n&&n.ts)||"",by:(n&&n.by)||"",sent:!!(n&&n.sent),edited:!!(n&&n.edited)})).filter(n=>n.t); else if(o&&o.note) a=[{t:String(o.note),ts:"",by:"",sent:false}]; return a; }
+  function migAriSteps(a){ const d={be:false,ari:false,rp:false,mx:false,cm:false};
+    if(a&&Array.isArray(a.steps)){ d.be=!!a.steps[0]; d.rp=!!a.steps[1]; d.ari=!!a.steps[2]; d.mx=!!a.steps[3]; d.cm=!!a.steps[4]; } // old array order: be, rp, ari, mx, cm
+    else if(a&&a.steps&&typeof a.steps==="object"){ ["be","ari","rp","mx","cm"].forEach(k=>d[k]=!!a.steps[k]); }
+    return d; }
+  function normSvc(s){ const d=psDefault(); if(!s||typeof s!=="object") return d;
+    if(s.rm){ d.rm.active=!!s.rm.active; if(Array.isArray(s.rm.acts)) for(let i=0;i<3;i++) d.rm.acts[i]=!!s.rm.acts[i]; d.rm.notes=migNotes(s.rm); d.rm.sentSetup=!!s.rm.sentSetup; }
+    if(s.ari){ d.ari.steps=migAriSteps(s.ari); d.ari.notes=migNotes(s.ari); d.ari.sentSetup=!!s.ari.sentSetup; }
+    if(s.plan&&typeof s.plan==="object"&&s.plan.day) d.plan={day:String(s.plan.day),by:s.plan.by||"",at:s.plan.at||"",doneDay:s.plan.doneDay||""};
+    if(typeof s.hsReviewed==="string") d.hsReviewed=s.hsReviewed;
+    return d; }
+  // HubSpot's own "Booking Engine Setup" field is shown beside the board's checklist but never ticks it:
+  // a property whose HubSpot value hasn't been looked at (or changed since) is flagged for review.
+  const psHsSig=(p)=>(p.hsBE||[]).slice().sort().join(";");
+  const psReview=(p)=>!!(p.hsBE&&p.hsBE.length)&&p.svc.hsReviewed!==psHsSig(p);
+  // ---------- Google ARI day plan ----------
+  // Pin properties to today's plan. A property stays on "Today" until its Google ARI is live (all 5 steps):
+  // unfinished ones carry over to the next day ("from Oct 25"); one finished today shows as done until
+  // tomorrow, then drops off. Stored with the property as plan = {day, by, at, doneDay}.
+  const psLive=(p)=>PS_ARI_KEYS.every(k=>p.svc.ari.steps[k]);
+  function psToday(p){
+    const pl=p.svc.plan; if(!pl||!pl.day) return null; const today=todayStr(); if(pl.day>today) return null;
+    if(psLive(p)) return (pl.doneDay===today||(!pl.doneDay&&pl.day===today))?{done:true,carry:false}:null;
+    return {done:false,carry:pl.day<today};
+  }
+  async function psPlanAction(p,action){
+    const today=todayStr(), before=p.svc.plan?Object.assign({},p.svc.plan):null;
+    if(action==="add") p.svc.plan={day:today,by:(window.boardUser&&window.boardUser())||"",at:new Date().toISOString(),doneDay:psLive(p)?today:""};
+    else if(action==="remove") delete p.svc.plan;
+    else if(p.svc.plan) p.svc.plan.doneDay=action==="done"?today:"";
+    rerenderPS();
+    try{
+      const r=await window.cowork.callMcpTool("ps_plan",{dealId:p.id,action:action,day:today,doneDay:(action==="add"&&psLive(p))?today:""});
+      const c=r&&r.structuredContent; if(!c||!c.ok) throw new Error((c&&c.message)||"not saved");
+      if(c.plan) p.svc.plan=c.plan; else delete p.svc.plan;
+      if(action==="add") toast("Added to today's plan","ok"); else if(action==="remove") toast("Removed from today's plan","ok");
+    }catch(e){ if(before) p.svc.plan=before; else delete p.svc.plan; toast("Couldn't update the plan: "+(e&&e.message||e),"err"); }
+    rerenderPS();
+  }
+  function psFind(id){ for(const p of PROPS) if(p.id===id) return p; return null; }
+  let propsError="", propsRetryT=null, propsTries=0;
+  async function loadServices(){ if(propsLoading) return; propsLoading=true;
+    try{ const r=await window.cowork.callMcpTool("services_list",{});
+      if(!(r&&r.structuredContent&&Array.isArray(r.structuredContent.properties))) throw new Error((r&&r.content&&r.content[0]&&r.content[0].text)||"no data");
+      propsError=""; propsTries=0;
+      const a=r.structuredContent.properties; PROPS=a.map(p=>({id:String(p.id),name:p.name||"(unnamed property)",svc:normSvc(p.svc),stage:p.stage||"",pipeline:p.pipeline||"",hsBE:Array.isArray(p.hsBE)?p.hsBE:[],source:p.source||""})); propsLoaded=true; }
+    catch(e){
+      propsError=String(e&&e.message||e); propsTries++;
+      if(!propsRetryT&&propsTries<=6){ propsRetryT=setTimeout(()=>{ propsRetryT=null; loadServices(); }, Math.min(30000,2000*propsTries)); }
+    }
+    propsLoading=false; renderSoon(); }
+  async function saveService(p, silent){ try{ const r=await window.cowork.callMcpTool("services_save",{dealId:p.id,svc:p.svc}); if(r&&r.structuredContent&&r.structuredContent.ok){ if(!silent) toast("Saved","ok"); } else toast("Couldn't save to HubSpot","err"); }catch(e){ toast("Couldn't save to HubSpot","err"); } }
+  const PS_ARI_KEYS=["be","ari","rp","mx","cm"];
+  function psStatus(p){ const s=p.svc.ari.steps; const done=PS_ARI_KEYS.filter(k=>s[k]).length; if(done===5) return {t:"Live",c:"#0f766e",dot:"#16a34a"}; if(done===0) return {t:"Not started",c:"var(--faint)",dot:"var(--faint)"}; return {t:done+"/5 steps",c:"#92560a",dot:"#d97706"}; }
+  // A search that finds nothing inside the selected filter (e.g. "Today's plan" is empty) falls back to
+  // matches from ALL properties, flagged with .fallback so the list can say so.
+  function psFiltered(){
+    const q=(state.psSearch||"").toLowerCase().trim(), f=state.psFilter||"all";
+    const out=psFilteredBy(q,f);
+    if(q&&!out.length&&f!=="all"){ const all=psFilteredBy(q,"all"); if(all.length){ all.fallback=true; return all; } }
+    return out;
+  }
+  function psFilteredBy(q,f){
+    return PROPS.filter(p=>{ if(q&&(p.name||"").toLowerCase().indexOf(q)<0) return false;
+      if(f==="ari_blocked"&&PS_ARI_KEYS.every(k=>p.svc.ari.steps[k])) return false;
+      if(f==="rm_off"&&p.svc.rm.active) return false;
+      if(f==="ari_live"&&!PS_ARI_KEYS.every(k=>p.svc.ari.steps[k])) return false;
+      if(f==="rp_on"&&!p.svc.ari.steps.rp) return false;
+      if(f==="be_on"&&!p.svc.ari.steps.be) return false;
+      if(f==="rm_on"&&!p.svc.rm.active) return false;
+      if(f==="today"&&!psToday(p)) return false;
+      if(f==="review"&&!psReview(p)) return false;
+      return true; }); }
+  const PS_TILE_FILTERS={today:"Today's plan",ari_live:"Google ARI live",rp_on:"Razorpay enabled",be_on:"Booking engine done",rm_on:"Revenue mgmt active"};
+  const PS_ARI=[["be","Booking engine setup"],["ari","Google ARI enabled"],["rp","Razorpay activated"],["mx","Multiplier added"],["cm","Commission earning activated"]];
+  const PS_ACTS=["Pricing strategy","Rule implementation","Policy updates"];
+  // ----- Send Property-services notes to the hotelier's HubSpot record (no duplicates) -----
+  function psUnsent(p,key){ const sec=p.svc[key]; return {needSetup:!sec.sentSetup, unsent:(sec.notes||[]).filter(n=>!n.sent)}; }
+  function psCanSend(p,key){ const u=psUnsent(p,key); return u.needSetup || u.unsent.length>0; }
+  function psComposeBody(p,key,user){
+    const u=psUnsent(p,key);
+    const title=key==="rm"?"Revenue management":"Google ARI setup";
+    let h='<p><strong>'+esc(title)+(u.needSetup?'':' — update')+'</strong> &middot; <em>from '+esc(user)+'</em></p>';
+    h+='<p><strong>Property:</strong> '+esc(p.name)+'</p>';
+    if(u.needSetup){
+      if(key==="rm"){
+        h+='<p><strong>Revenue management:</strong> '+(p.svc.rm.active?'Active':'Not using')+'</p>';
+        const done=PS_ACTS.filter((l,i)=>p.svc.rm.acts[i]);
+        if(done.length) h+='<p><strong>Completed:</strong> '+done.map(esc).join(', ')+'</p>';
+      } else {
+        h+='<p><strong>Status:</strong> '+esc(psStatus(p).t)+'</p>';
+        const doneAri=PS_ARI.filter(a=>p.svc.ari.steps[a[0]]).map(a=>a[1]);
+        if(doneAri.length) h+='<p><strong>Completed:</strong> '+doneAri.map(esc).join(', ')+'</p>';
+      }
+    }
+    if(u.unsent.length){
+      h+='<p><strong>Notes:</strong></p><ul>';
+      u.unsent.forEach(n=>{ h+='<li>'+esc(n.t)+(n.ts?(' <em>('+esc(fmtNoteDate(n.ts))+')</em>'):'')+'</li>'; });
+      h+='</ul>';
+    }
+    return h;
+  }
+  function psSendBtn(p,key){ const can=psCanSend(p,key); return '<button class="ps-send'+(can?'':' done')+'" data-pssend="'+key+'"'+(can?'':' disabled')+' title="Send new notes to the hotelier&#39;s HubSpot record">'+(can?'↗ Send to HubSpot':'✓ Up to date')+'</button>'; }
+  async function psSend(p,key){
+    if(!psCanSend(p,key)){ toast("Nothing new to send","err"); return; }
+    if(PS_EDIT&&PS_EDIT.pid===p.id&&PS_EDIT.key===key){ toast("Save or cancel the note you're editing first","err"); return; }
+    const body=psComposeBody(p,key,(window.boardUser&&window.boardUser())||"Admin");
+    // People @mentioned in the notes being sent are marked as mentioned on the HubSpot note (notifies them).
+    await loadUsers();
+    const ids=[...new Set(psUnsent(p,key).unsent.flatMap(n=>mentionsIn(n.t).map(u=>u.id)))];
+    try{
+      const res=await window.cowork.callMcpTool("services_push",{dealId:p.id,body:body,mentions:ids});
+      if(res&&res.structuredContent&&res.structuredContent.ok){
+        p.svc[key].sentSetup=true; (p.svc[key].notes||[]).forEach(n=>{ if(!n.sent) n.sent=true; });
+        await saveService(p,true); toast("Sent to HubSpot","ok"); rerenderPS();
+      } else { toast("Couldn't send to HubSpot","err"); }
+    }catch(e){ toast("Couldn't send to HubSpot","err"); }
+  }
+  // Notes not yet sent to HubSpot can be edited or deleted (sent ones are already in HubSpot, so they're
+  // left as they are). PS_EDIT = the note open for editing; draft keeps unsaved text across redraws.
+  let PS_EDIT=null;   // {pid, key, i, draft}
+  function psEditing(p,key,i){ return !!(PS_EDIT&&PS_EDIT.pid===p.id&&PS_EDIT.key===key&&PS_EDIT.i===i); }
+  function psNotesHtml(p, key){
+    const arr=(p.svc[key].notes)||[];
+    let h='<div class="ps-nl">'+(key==="rm"?"Revenue management notes":"Google ARI notes")+'</div><div class="ps-notelist" data-psnotelist="'+key+'">';
+    if(arr.length){ h+=arr.map((n,i)=>({n:n,i:i})).reverse().map(({n,i})=>{
+      if(!n.sent&&psEditing(p,key,i)){
+        return '<div class="ps-noteitem editing"><textarea class="ps-editbox" data-pseditbox="'+key+'|'+i+'" rows="4">'+esc(PS_EDIT.draft!=null?PS_EDIT.draft:n.t)+'</textarea>'
+          +'<div class="ps-editbar"><button class="ps-editsave" data-pseditsave="'+key+'|'+i+'">Save</button><button class="ps-editcancel" data-pseditcancel="1">Cancel</button><span class="ps-edithint">Ctrl+Enter to save · Esc to cancel</span></div></div>';
+      }
+      const acts=n.sent?'':(' · <span class="ps-nact" data-psedit="'+key+'|'+i+'">Edit</span> · <span class="ps-nact del" data-psdel="'+key+'|'+i+'">Delete</span>');
+      return '<div class="ps-noteitem"><div class="ps-notebody">'+markMentions(esc(n.t))+'</div><div class="ps-notemeta">'+(n.by?('<b>'+esc(n.by)+'</b> · '):'')+esc(fmtNoteDate(n.ts))+(n.edited?' · edited':'')+(n.sent?' · <span class="ps-sent">✓ sent to HubSpot</span>':' · <span class="ps-unsent">not sent yet</span>')+acts+'</div></div>';
+    }).join(""); }
+    else { h+='<div class="ps-noteempty">No notes yet.</div>'; }
+    h+='</div><div class="ps-addnote"><input type="text" placeholder="Write a note… (type @ to mention someone)" data-psnoteinput="'+key+'"><button data-psnoteadd="'+key+'">Add note</button></div>';
+    return h;
+  }
+  function psPlanBtn(p){
+    const td=psToday(p);
+    if(!td) return '<button class="ps-planbtn" data-psplan="add" title="Put this property on today&#39;s Google ARI plan">📌 Add to today</button>';
+    const pl=p.svc.plan, lab=td.done?'✓ Done today':(td.carry?('On today&#39;s plan · from '+esc(fmtDate(pl.day))):'On today&#39;s plan');
+    return '<span class="ps-planon'+(td.done?' done':'')+'">📌 '+lab+(pl.by?(' · '+esc(pl.by)):'')+' <button class="ps-planx" data-psplan="remove" title="Remove from today&#39;s plan">✕</button></span>';
+  }
+  function psDetailHtml(){
+    const fl=psFiltered(); let p=psFind(state.psSelected); if(!p||fl.indexOf(p)<0) p=fl[0]||null;
+    if(!p) return '<div class="empty">No properties match.</div>'; state.psSelected=p.id;
+    // Google ARI — always shown for every property, all steps freely editable.
+    const ari=PS_ARI.map(a=>'<label class="ps-act"><input type="checkbox" data-psari="'+a[0]+'"'+(p.svc.ari.steps[a[0]]?' checked':'')+'><span>'+esc(a[1])+'</span></label>').join("");
+    const ariBox='<div class="ps-box"><div class="ps-box-h"><span>Google ARI setup</span>'+psSendBtn(p,"ari")+'</div>'+ari+psNotesHtml(p,"ari")+'</div>';
+    // Revenue management — only when enabled; otherwise an enable button.
+    let rmBox;
+    if(p.svc.rm.active){
+      const acts=PS_ACTS.map((l,i)=>'<label class="ps-act"><input type="checkbox" data-psact="'+i+'"'+(p.svc.rm.acts[i]?' checked':'')+'><span>'+esc(l)+'</span></label>').join("");
+      rmBox='<div class="ps-box"><div class="ps-box-h"><span>Revenue management</span><span class="ps-box-actions">'+psSendBtn(p,"rm")+'<button class="ps-disable" data-psrm="0" title="Disable for this property">Disable</button></span></div>'+acts+psNotesHtml(p,"rm")+'</div>';
+    } else {
+      rmBox='<div class="ps-box ps-box-off"><div class="ps-box-h"><span>Revenue management</span></div><div class="ps-off-msg">Not enabled for this property.</div><button class="ps-enable" data-psrm="1">+ Enable revenue management</button></div>';
+    }
+    return '<div class="ps-card" data-psprop="'+esc(p.id)+'"><div class="ps-card-h">'+esc(p.name)+' <a class="ps-hs" href="'+HS.replace("record/0-5","record/0-3")+esc(p.id)+'" target="_blank" rel="noopener" title="Open deal in HubSpot">↗</a><span style="flex:1"></span>'+psPlanBtn(p)+'</div>'+psHsInfo(p)+'<div class="ps-grid">'+ariBox+rmBox+'</div></div>';
+  }
+  function psHsInfo(p){
+    const stage=p.stage?'<span class="ps-stage">'+esc((p.pipeline?p.pipeline+' · ':'')+p.stage)+'</span>':'';
+    let be='';
+    if(p.hsBE&&p.hsBE.length){
+      const rev=psReview(p);
+      be='<span class="ps-hsbe'+(rev?' rev':'')+'">'+(rev?'⚑ Review — ':'')+'HubSpot booking engine: <b>'+esc(p.hsBE.join(', '))+'</b></span>'
+        +(rev?'<button class="ps-revbtn" data-psreviewed="1" title="I have checked this against the checklist below">Mark reviewed</button>':'<span class="ps-revdone">Reviewed ✓ <span class="ps-revundo" data-psreviewed="0" title="Flag for review again">undo</span></span>');
+    }
+    return (stage||be)?'<div class="ps-hsinfo">'+stage+be+'</div>':'';
+  }
+  function propertyServicesHtml(){
+    if((window.boardRole&&window.boardRole())!=="admin") return "";
+    const open=state.psOpen===true;
+    let h='<div class="panel" id="ps-panel"><div class="panel-h sec-h" data-psvctoggle="1"><span class="chev">'+(open?'▾':'▸')+'</span>🏨<h2>Property services</h2><span class="count" style="background:#4f46e5">'+(propsLoaded?PROPS.length:'·')+'</span><span class="hint">Revenue management &amp; Google ARI · admin only</span></div>';
+    if(open){
+      h+='<div class="panel-b">';
+      if(!propsLoaded){ h+='<div class="empty">'+(propsError?('Couldn&#39;t load properties from HubSpot ('+esc(propsError.replace(/^HubSpot error:\s*/,''))+')'+(propsTries<=6?' — retrying…':' — <span class="ps-fallclear" data-psretry="1">Try again</span>')):'Loading properties from HubSpot…')+'</div>'; }
+      else{
+        const ariLive=PROPS.filter(p=>PS_ARI_KEYS.every(k=>p.svc.ari.steps[k])).length, rp=PROPS.filter(p=>p.svc.ari.steps.rp).length, be=PROPS.filter(p=>p.svc.ari.steps.be).length, rmc=PROPS.filter(p=>p.svc.rm.active).length;
+        const tile=(l,n,k)=>'<div class="ps-tile'+((state.psFilter||"all")===k?' on':'')+'" data-psfilter="'+k+'" title="Show only these properties (click again to show all)"><div class="n">'+n+' <span style="font-size:12px;color:var(--faint)">/ '+PROPS.length+'</span></div><div class="l">'+l+'</div></div>';
+        const tdy=PROPS.map(psToday).filter(Boolean), tdyDone=tdy.filter(x=>x.done).length;
+        h+='<div class="ps-tiles"><div class="ps-tile today'+((state.psFilter||"all")==="today"?' on':'')+'" data-psfilter="today" title="Show today&#39;s plan (click again to show all)"><div class="n">'+tdy.length+' <span style="font-size:12px;color:#c2410c">planned</span></div><div class="l">📌 Today&#39;s plan · '+tdyDone+' done</div></div>'+tile("Google ARI live",ariLive,"ari_live")+tile("Razorpay enabled",rp,"rp_on")+tile("Booking engine done",be,"be_on")+tile("Revenue mgmt active",rmc,"rm_on")+'</div>';
+        const chip=(k,l)=>'<span class="chip'+((state.psFilter||"all")===k?' on':'')+'" data-psfilter="'+k+'">'+l+'</span>';
+        const fl=psFiltered();
+        const collapsed=state.psNavCollapsed===true;
+        h+='<div class="ps-split'+(collapsed?' nav-collapsed':'')+'">';
+        if(collapsed){
+          h+='<button class="ps-navexp" data-psnav="expand" title="Show property list">☰</button>';
+        } else {
+          h+='<div class="ps-list"><div class="ps-list-h"><span>'+fl.length+' propert'+(fl.length===1?'y':'ies')+'</span><button class="ps-navcol" data-psnav="collapse" title="Hide list">«</button></div>'
+            +'<input class="ps-q" id="psq" placeholder="Search property…" value="'+esc(state.psSearch||"")+'"><div class="ps-filters">'+chip("all","All")+'<span class="chip ps-todaychip'+((state.psFilter||"all")==="today"?' on':'')+'" data-psfilter="today">📌 Today '+PROPS.filter(psToday).length+'</span>'+chip("ari_blocked","ARI pending")+chip("rm_off","RM off")+(PROPS.some(psReview)?'<span class="chip ps-revchip'+((state.psFilter||"all")==="review"?' on':'')+'" data-psfilter="review" title="HubSpot has booking-engine info that hasn&#39;t been reviewed">⚑ Review '+PROPS.filter(psReview).length+'</span>':'')+(PS_TILE_FILTERS[state.psFilter]&&state.psFilter!=="today"?'<span class="chip on" data-psfilter="all" title="Clear filter">✕ '+esc(PS_TILE_FILTERS[state.psFilter])+'</span>':'')+'</div><div class="ps-items">'+(fl.fallback?'<div class="ps-fallback">Not in &ldquo;'+esc((PS_TILE_FILTERS[state.psFilter])||({ari_blocked:"ARI pending",rm_off:"RM off",review:"Review"})[state.psFilter]||"this filter")+'&rdquo; &mdash; showing matches from all properties. <span class="ps-fallclear" data-psfilter="all">Show all</span></div>':'')
+            + (fl.length? fl.map(p=>{const st=psStatus(p);const td=psToday(p);
+              const stHtml=(state.psFilter==="today"&&td)?(td.done?'<span class="ps-ist" style="color:#15803d">Live ✓</span>':(td.carry?'<span class="ps-carry">from '+esc(fmtDate(p.svc.plan.day))+'</span>':'<span class="ps-ist" style="color:'+st.c+'">'+esc(st.t)+'</span>')):'<span class="ps-ist" style="color:'+st.c+'">'+esc(st.t)+'</span>';
+              return '<div class="ps-item'+(state.psSelected===p.id?' on':'')+'" data-psid="'+esc(p.id)+'"><span class="ps-sdot" style="background:'+st.dot+'"></span><span class="ps-iname">'+(td?'📌 ':'')+esc(p.name)+'</span>'+(psReview(p)?'<span class="ps-revflag" title="Review: HubSpot booking-engine info">⚑</span>':'')+stHtml+'</div>';}).join("") : '<div class="empty">No properties match.</div>')
+            +'</div></div>';
+        }
+        h+='<div class="ps-detail">'+psDetailHtml()+'</div></div>';
+      }
+      h+='</div>';
+    }
+    return h+'</div>';
+  }
+
+  // ---- focus / typing preservation (so a re-render never wipes what you're typing) ----
+  function elKey(el){
+    if(!el) return null;
+    if(el.id) return "#"+el.id;
+    const attrs=["data-noteinput","data-addinput","data-psnoteinput","data-desc","data-preinput"];
+    for(const a of attrs){ if(el.hasAttribute(a)) return "["+a+'="'+el.getAttribute(a)+'"]'; }
+    return null;
+  }
+  // Update the page IN PLACE instead of replacing it: the new HTML is compared with what's on screen
+  // and only nodes that differ are changed, so an action re-lays-out one row, not ~20k elements.
+  // Form fields end up exactly as a full replace would leave them (value from the new HTML), except
+  // the focused field, which keeps what's being typed (as captureFocus/restoreFocus did before).
+  // Ticket rows travel as small placeholders (data-rowslot) whose HTML is kept in ROWSLOTS, so the page
+  // skeleton parses fast and a row whose HTML is unchanged is not parsed, compared or re-wired at all.
+  // WIRE_ROOTS collects elements that are new or changed, so event wiring only visits those.
+  let ROWSLOTS={}, ROWSLOT_N={}, WIRE_ROOTS=[];
+  function rowSlot(key,html){ const n=(ROWSLOT_N[key]=(ROWSLOT_N[key]||0)+1); const k=key+"#"+n; ROWSLOTS[k]=html; return '<div data-rowslot="'+esc(k)+'"></div>'; }
+  function isSlot(n){ return n.nodeType===1&&n.hasAttribute("data-rowslot"); }
+  function slotElement(k){ const t=document.createElement("template"); t.innerHTML=ROWSLOTS[k]||""; const el=t.content.firstElementChild||document.createElement("div"); el.__rk=k; el.__rh=ROWSLOTS[k]; return el; }
+  // A brand-new section (e.g. on first load) gets all its rows parsed in ONE batch, not one by one.
+  function fillSlots(node){
+    if(node.nodeType!==1) return node; if(isSlot(node)) return slotElement(node.getAttribute("data-rowslot"));
+    const slots=Array.from(node.querySelectorAll("[data-rowslot]")); if(!slots.length) return node;
+    const keys=slots.map(s=>s.getAttribute("data-rowslot"));
+    const t=document.createElement("template"); t.innerHTML=keys.map(k=>ROWSLOTS[k]||"<div></div>").join("");
+    const els=Array.from(t.content.children);
+    slots.forEach((s,i)=>{ const el=els[i]||document.createElement("div"); el.__rk=keys[i]; el.__rh=ROWSLOTS[keys[i]]; s.replaceWith(el); });
+    return node;
+  }
+  // Put unchanged-but-edited fields back to what the page shows (like a full redraw), using the DOM's own defaults.
+  function resetFields(root){
+    root.querySelectorAll("input,textarea,select").forEach(el=>{
+      if(el===document.activeElement) return;
+      if(el.tagName==="SELECT"){ const o=Array.from(el.options).find(o=>o.defaultSelected)||el.options[0]; if(o&&el.value!==o.value) el.value=o.value; }
+      else if(el.type==="checkbox"||el.type==="radio"){ if(el.checked!==el.defaultChecked) el.checked=el.defaultChecked; }
+      else if(el.value!==el.defaultValue) el.value=el.defaultValue;
+    });
+  }
+  function morphInto(root,html){
+    const tpl=document.createElement("template"); tpl.innerHTML=html;
+    morphChildren(root,tpl.content);
+  }
+  function morphChildren(a,b){
+    const bs=Array.from(b.childNodes);
+    let keyed=null;
+    for(let i=0;i<bs.length;i++){
+      let x=a.childNodes[i]; const y=bs[i];
+      if(isSlot(y)){
+        const k=y.getAttribute("data-rowslot"), hx=ROWSLOTS[k];
+        if(!(x&&x.__rk===k)){   // the same row may sit elsewhere (a row was added / removed above it)
+          if(!keyed){ keyed=new Map(); Array.from(a.children).forEach(c=>{ if(c.__rk) keyed.set(c.__rk,c); }); }
+          const f=keyed.get(k); if(f&&f!==x){ a.insertBefore(f,x||null); x=f; }
+        }
+        if(x&&x.__rk===k&&x.__rh===hx){ resetFields(x); continue; }   // unchanged row: nothing to do
+        const el=slotElement(k);
+        if(x&&x.nodeType===1&&x.nodeName===el.nodeName){ morphNode(x,el); x.__rk=k; x.__rh=hx; }
+        else if(x){ x.replaceWith(el); WIRE_ROOTS.push(el); }
+        else { a.appendChild(el); WIRE_ROOTS.push(el); }
+        continue;
+      }
+      if(!x){ const n=fillSlots(y); a.appendChild(n); if(n.nodeType===1) WIRE_ROOTS.push(n); }
+      else morphNode(x,y);
+    }
+    while(a.childNodes.length>bs.length) a.removeChild(a.lastChild);
+  }
+  function syncField(x,y){
+    if(x===document.activeElement) return;
+    const tag=x.tagName;
+    if(tag==="INPUT"){ if(x.type==="checkbox"||x.type==="radio"){ if(x.checked!==y.checked) x.checked=y.checked; } else if(x.value!==y.value) x.value=y.value; }
+    else if(tag==="TEXTAREA"){ if(x.value!==y.value) x.value=y.value; }
+    else if(tag==="SELECT"){ if(x.value!==y.value) x.value=y.value; }
+  }
+  function morphNode(x,y){
+    if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName){ const n=fillSlots(y); x.replaceWith(n); if(n.nodeType===1) WIRE_ROOTS.push(n); return; }
+    if(x.nodeType!==1){ if(x.nodeValue!==y.nodeValue) x.nodeValue=y.nodeValue; return; }
+    if(x.tagName==="CANVAS") return;                    // chart canvases are managed by drawCharts
+    if(x.isEqualNode(y)){
+      // Same markup, but fields inside may hold edits (typed text, ticks): reset them like a full redraw would.
+      const xf=x.querySelectorAll("input,textarea,select");
+      if(xf.length){ const yf=y.querySelectorAll("input,textarea,select"); for(let i=0;i<xf.length&&i<yf.length;i++) syncField(xf[i],yf[i]); }
+    } else {
+      const ya=y.attributes, xa=x.attributes; let ach=false;
+      for(let i=xa.length-1;i>=0;i--){ const n=xa[i].name; if(!y.hasAttribute(n)){ x.removeAttribute(n); ach=true; } }
+      for(let i=0;i<ya.length;i++){ const n=ya[i].name, v=ya[i].value; if(x.getAttribute(n)!==v){ x.setAttribute(n,v); ach=true; } }
+      if(ach){ x.onclick=x.onchange=x.oninput=x.onkeydown=x.onmousedown=null; WIRE_ROOTS.push(x); }
+      if(!(x.tagName==="SELECT"&&x===document.activeElement)) morphChildren(x,y);   // never rebuild an open dropdown's list
+    }
+    if(x.tagName==="INPUT"||x.tagName==="TEXTAREA"||x.tagName==="SELECT") syncField(x,y);
+  }
+  function captureFocus(root){
+    const el=document.activeElement;
+    if(!el||!(el.tagName==="INPUT"||el.tagName==="TEXTAREA")) return null;
+    if(root&&!root.contains(el)) return null;
+    const k=elKey(el); if(!k) return null;
+    let s=null,e=null; try{ s=el.selectionStart; e=el.selectionEnd; }catch(x){}
+    return {k:k,v:el.value,s:s,e:e};
+  }
+  function restoreFocus(f, root){
+    if(!f) return; const el=(root||document).querySelector(f.k); if(!el) return;
+    try{ if(el.value!==f.v) el.value=f.v; }catch(x){}
+    el.focus(); if(f.s!=null){ try{ el.setSelectionRange(f.s,f.e); }catch(x){} }
+  }
+  function isTyping(){
+    const el=document.activeElement; if(!el) return false;
+    const t=(el.tagName||"").toUpperCase();
+    if(t==="TEXTAREA") return true;
+    if(t==="INPUT"){ const ty=(el.type||"text").toLowerCase(); return ty==="text"||ty==="search"||ty==="number"||ty==="email"||ty===""; }
+    return false;
+  }
+  function wirePS(){
+    document.querySelectorAll("[data-psvctoggle]").forEach(el=>el.onclick=()=>{ state.psOpen=!state.psOpen; save(); render(); });
+    if(state.psOpen && !propsLoaded && !propsLoading) loadServices();
+    document.querySelectorAll("[data-psnav]").forEach(el=>el.onclick=()=>{ state.psNavCollapsed=(el.dataset.psnav==="collapse"); save(); rerenderPS(); });
+    document.querySelectorAll("[data-psfilter]").forEach(el=>el.onclick=()=>{ const f=el.dataset.psfilter; state.psFilter=(state.psFilter===f&&f!=="all")?"all":f; save(); rerenderPS(); });
+    document.querySelectorAll("[data-psid]").forEach(el=>el.onclick=()=>{ state.psSelected=el.dataset.psid; save(); rerenderPS(); });
+    document.querySelectorAll("[data-psreviewed]").forEach(el=>el.onclick=()=>{ const p=psFind(state.psSelected); if(!p) return; if(el.dataset.psreviewed==="1") p.svc.hsReviewed=psHsSig(p); else delete p.svc.hsReviewed; saveService(p,true); rerenderPS(); });
+    document.querySelectorAll("[data-psrm]").forEach(el=>el.onclick=()=>{ const p=psFind(state.psSelected); if(p){ p.svc.rm.active=el.dataset.psrm==="1"; saveService(p); rerenderPS(); } });
+    document.querySelectorAll("[data-psact]").forEach(el=>el.onchange=()=>{ const p=psFind(state.psSelected); if(p){ p.svc.rm.acts[+el.dataset.psact]=el.checked; saveService(p); } });
+    document.querySelectorAll("[data-psari]").forEach(el=>el.onchange=()=>{ const p=psFind(state.psSelected); if(p){ p.svc.ari.steps[el.dataset.psari]=el.checked; saveService(p); rerenderPS();
+      const pl=p.svc.plan; if(pl){ if(psLive(p)&&!pl.doneDay) psPlanAction(p,"done"); else if(!psLive(p)&&pl.doneDay) psPlanAction(p,"undone"); } } });
+    document.querySelectorAll("[data-psplan]").forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); const p=psFind(state.psSelected); if(p) psPlanAction(p,el.dataset.psplan); });
+    function psAddNote(key){ const p=psFind(state.psSelected); if(!p) return; const inp=document.querySelector('[data-psnoteinput="'+cssId(key)+'"]'); const v=(inp&&inp.value||"").trim(); if(!v) return; p.svc[key].notes=p.svc[key].notes||[]; p.svc[key].notes.push({t:v,ts:new Date().toISOString(),by:(window.boardUser&&window.boardUser())||"Admin"}); if(inp) inp.value=""; const tagged=mentionsIn(v,"p:"+p.id+":"+key).length>0; delete MENTION_PICKS["p:"+p.id+":"+key]; saveService(p); rerenderPS(); setTimeout(render,0); if(tagged) psSend(p,key); }
+    document.querySelectorAll("[data-pssend]").forEach(el=>el.onclick=()=>{ const p=psFind(state.psSelected); if(p) psSend(p, el.dataset.pssend); });
+    document.querySelectorAll("[data-psnoteadd]").forEach(el=>el.onclick=()=>psAddNote(el.dataset.psnoteadd));
+    // ----- edit / delete notes that haven't been sent to HubSpot yet -----
+    const psNoteAt=(ref)=>{ const p=psFind(state.psSelected); if(!p) return null; const [key,ii]=ref.split("|"); const i=+ii; const n=((p.svc[key]||{}).notes||[])[i]; return n?{p:p,key:key,i:i,n:n}:null; };
+    const psFocusEdit=()=>{ const ta=document.querySelector("textarea[data-pseditbox]"); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); } };
+    function psSaveEdit(ref){
+      const o=psNoteAt(ref); if(!o) return;
+      if(o.n.sent){ PS_EDIT=null; rerenderPS(); toast("This note was already sent to HubSpot, so it can't be changed here","err"); return; }
+      const ta=document.querySelector('textarea[data-pseditbox="'+cssId(ref)+'"]'); const v=((ta&&ta.value)||"").trim();
+      if(!v){ toast("A note can't be empty — use Delete to remove it","err"); return; }
+      if(v!==o.n.t){ o.n.t=v; o.n.edited=true; saveService(o.p); toast("Note updated","ok"); }
+      PS_EDIT=null; rerenderPS(); setTimeout(render,0);
+    }
+    document.querySelectorAll("[data-psedit]").forEach(el=>el.onclick=()=>{ const o=psNoteAt(el.dataset.psedit); if(!o||o.n.sent) return; PS_EDIT={pid:o.p.id,key:o.key,i:o.i,draft:o.n.t}; rerenderPS(); psFocusEdit(); });
+    document.querySelectorAll("[data-pseditsave]").forEach(el=>el.onclick=()=>psSaveEdit(el.dataset.pseditsave));
+    document.querySelectorAll("[data-pseditcancel]").forEach(el=>el.onclick=()=>{ PS_EDIT=null; rerenderPS(); });
+    document.querySelectorAll("textarea[data-pseditbox]").forEach(el=>{
+      el.oninput=()=>{ if(PS_EDIT) PS_EDIT.draft=el.value; };
+      el.onkeydown=(e)=>{ if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); psSaveEdit(el.dataset.pseditbox); } else if(e.key==="Escape"){ e.preventDefault(); PS_EDIT=null; rerenderPS(); } };
+    });
+    document.querySelectorAll("[data-psdel]").forEach(el=>el.onclick=()=>{
+      const o=psNoteAt(el.dataset.psdel); if(!o||o.n.sent) return;
+      if(!window.confirm("Delete this note? It hasn't been sent to HubSpot yet.")) return;
+      o.p.svc[o.key].notes.splice(o.i,1); if(PS_EDIT&&PS_EDIT.key===o.key) PS_EDIT=null;
+      saveService(o.p); toast("Note deleted","ok"); rerenderPS(); setTimeout(render,0);
+    });
+    document.querySelectorAll("[data-psnoteinput]").forEach(el=>el.onkeydown=(e)=>{ if(e.key==="Enter"){ e.preventDefault(); psAddNote(el.dataset.psnoteinput); } });
+    const psq=document.getElementById("psq"); if(psq){ psq.oninput=()=>{ state.psSearch=psq.value; save(); clearTimeout(window.__psqd); window.__psqd=setTimeout(()=>{ rerenderPS(); const n=document.getElementById("psq"); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } },260); }; }
+  }
+  // Re-render ONLY the Property services section (avoids rebuilding the whole board on each edit).
+  function rerenderPS(){
+    const sec=document.getElementById("ps-panel"); if(!sec){ render(); return; }
+    const f=captureFocus(sec);
+    const oc=sec.querySelector(".ps-card"); const oldProp=oc?oc.getAttribute("data-psprop"):null;
+    const pend={}; sec.querySelectorAll("[data-psnoteinput]").forEach(i=>{ pend[i.getAttribute("data-psnoteinput")]=i.value; });
+    const scr={}; sec.querySelectorAll("[data-psnotelist]").forEach(l=>{ scr[l.getAttribute("data-psnotelist")]=l.scrollTop; });
+    const tmp=document.createElement("div"); tmp.innerHTML=propertyServicesHtml();
+    const neu=tmp.firstElementChild; if(!neu){ render(); return; }
+    sec.replaceWith(neu); wirePS();
+    neu.querySelectorAll("[data-psnotelist]").forEach(l=>{ const k=l.getAttribute("data-psnotelist"); if(k in scr) l.scrollTop=scr[k]; });
+    const nc=neu.querySelector(".ps-card"); const newProp=nc?nc.getAttribute("data-psprop"):null;
+    if(oldProp&&oldProp===newProp){ neu.querySelectorAll("[data-psnoteinput]").forEach(i=>{ const k=i.getAttribute("data-psnoteinput"); if(pend[k]&&!i.value) i.value=pend[k]; }); }
+    restoreFocus(f, neu);
+  }
+
   function render(){
+    ROWSLOTS={}; ROWSLOT_N={}; WIRE_ROOTS=[];
     const C=document.getElementById("content"); const sy=window.scrollY;
+    const _focus=captureFocus(C);
     const open=TICKETS.filter(t=>!t.closed&&baseMatch(t));
     const counts={
       overdue:TICKETS.filter(t=>baseMatch(t)&&t.overdue).length,
@@ -828,15 +2353,17 @@
       +'<div class="chartbox"><h3>Open tickets by status</h3><div class="canvas-h"><canvas id="cStatus"></canvas></div></div>'
       +'<div class="chartbox"><h3>Open tickets by priority</h3><div class="canvas-h"><canvas id="cPri"></canvas></div></div></div>';
 
+    html+=reportHtml();
+    html+=propertyServicesHtml();
     html+=taskMatrixHtml();
 
-    const actionable=TICKETS.filter(t=>t.actionable&&!t.closed&&(!state.q||passQ(t))&&(!state.pri.length||state.pri.indexOf(t.pri)>-1)&&(!state.type.length||state.type.indexOf(t.type)>-1)).sort((a,b)=>b.score-a.score);
+    const actionable=TICKETS.filter(t=>t.actionable&&!t.closed&&(!state.q||passQ(t))&&(!state.pri.length||state.pri.indexOf(t.pri)>-1)&&(!state.type.length||state.type.indexOf(t.type)>-1)&&passOwner(t)).sort((a,b)=>b.score-a.score);
     const dfOpen=!state.collapsedSec.dofirst;
     html+='<div class="panel"><div class="panel-h sec-h" data-sec="dofirst"><span class="chev">'+(dfOpen?'▾':'▸')+'</span>⭐<h2>Do First — Actionable now</h2><span class="count">'+actionable.length+'</span><span class="hint">Ranked by priority, due date &amp; age</span></div>';
     if(dfOpen){ html+='<div class="panel-b">'+(actionable.length?actionable.map((t,i)=>ticketRow(t,i+1)).join(""):'<div class="empty">Nothing actionable right now 🎉</div>')+'</div>'; }
     html+='</div>';
 
-    const waiting=TICKETS.filter(t=>t.stage==="2"&&(!state.q||passQ(t))&&(!state.pri.length||state.pri.indexOf(t.pri)>-1)&&(!state.type.length||state.type.indexOf(t.type)>-1)).sort((a,b)=>(b.age||0)-(a.age||0));
+    const waiting=TICKETS.filter(t=>t.stage==="2"&&(!state.q||passQ(t))&&(!state.pri.length||state.pri.indexOf(t.pri)>-1)&&(!state.type.length||state.type.indexOf(t.type)>-1)&&passOwner(t)).sort((a,b)=>(b.age||0)-(a.age||0));
     const waOpen=!state.collapsedSec.waiting;
     html+='<div class="panel"><div class="panel-h sec-h" data-sec="waiting"><span class="chev">'+(waOpen?'▾':'▸')+'</span>⏳<h2>Follow up — Waiting on customer</h2><span class="count" style="background:#9333ea">'+waiting.length+'</span><span class="hint">Oldest first — nudge these</span></div>';
     if(waOpen){ html+='<div class="panel-b">'+(waiting.length?waiting.map(t=>ticketRow(t,null)).join(""):'<div class="empty">No tickets waiting on customers.</div>')+'</div>'; }
@@ -853,7 +2380,7 @@
       +'</div>'
       +'<div class="chips"><span class="lab">Type</span>'
         + TYPE.map(k=>'<span class="chip'+(state.type.indexOf(k)>-1?' on':'')+'" data-type="'+esc(k)+'">'+esc(k)+'</span>').join("")
-      +'</div></div>';
+      +'</div>'+ownerFilterHtml()+'</div>';
 
     const filtered=TICKETS.filter(passFilters);
     html+='<div class="panel-b">';
@@ -865,15 +2392,16 @@
       html+='<div class="group'+(col?' collapsed':'')+'" data-g="'+sid+'">'
         +'<div class="group-h" data-gh="'+sid+'"><span class="chev">▾</span><span class="gname" style="color:'+s.color+'">'+s.label+'</span>'
         +'<span class="gcount" style="background:'+s.color+'">'+items.length+'</span></div>'
-        +'<div class="group-body">'+items.map(t=>ticketRow(t,null)).join("")+'</div></div>';
+        +'<div class="group-body">'+(col?'':items.map(t=>ticketRow(t,null)).join(""))+'</div></div>';   // a collapsed group builds no rows
     });
     if(!any) html+='<div class="empty">No tickets match these filters.</div>';
     html+='</div></div>';
 
-    C.innerHTML=(degradedMsg?'<div class="notice">⚠ '+esc(degradedMsg)+'</div>':'')+html;
+    morphInto(C,(degradedMsg?'<div class="notice">⚠ '+esc(degradedMsg)+'</div>':'')+html);
     document.getElementById("foot").innerHTML='Live two-way sync · edits save to HubSpot instantly · auto-refreshes every 30s (or click ↻ Reload) · "Due" = each ticket\'s Close/Target date';
-    wire(); drawCharts(open);
+    wire(WIRE_ROOTS); drawCharts(open); renderUserChip();
     window.scrollTo(0,sy);
+    restoreFocus(_focus, C);
     if(flashId){ const id=flashId; flashId=null; setTimeout(()=>{ const el=document.querySelector('.row[data-row="'+cssId(id)+'"]'); if(el) el.classList.remove("flash"); },1200); }
   }
   function cssId(id){ return String(id).replace(/"/g,'\\"'); }
@@ -890,11 +2418,12 @@
     if(state.pri.length && state.pri.indexOf(t.pri)===-1) return false;
     if(state.type.length && state.type.indexOf(t.type)===-1) return false;
     if(state.q && !passQ(t)) return false;
+    if(!passOwner(t)) return false;
     return true;
   }
 
   // ---------- charts ----------
-  let chS=null,chP=null;
+  let chS=null,chP=null,chSig="";
   function drawCharts(open){
     if(typeof Chart==="undefined") return;
     const byS={}; open.forEach(t=>{byS[t.stage]=(byS[t.stage]||0)+1;});
@@ -904,37 +2433,75 @@
     const pL=[],pD=[],pC=[];
     PRI_ORDER.forEach(p=>{if(byP[p]){pL.push(PRI[p].label);pD.push(byP[p]);pC.push(PRI[p].color);}});
     const opt={responsive:true,maintainAspectRatio:false,cutout:"62%",plugins:{legend:{position:"right",labels:{boxWidth:10,boxHeight:10,font:{size:11},padding:8,usePointStyle:true}}}};
-    if(chS)chS.destroy(); if(chP)chP.destroy();
     const e1=document.getElementById("cStatus"),e2=document.getElementById("cPri");
+    // Re-use the existing charts: move their canvases into the freshly rendered page and only update
+    // them (without animation) when the numbers changed, instead of rebuilding both on every render.
+    const sig=JSON.stringify([sL,sD,pL,pD]);
+    if(chS&&chP&&e1&&e2){
+      if(e1!==chS.canvas) e1.replaceWith(chS.canvas);
+      if(e2!==chP.canvas) e2.replaceWith(chP.canvas);
+      if(sig!==chSig){
+        chS.data.labels=sL; chS.data.datasets[0].data=sD; chS.data.datasets[0].backgroundColor=sC;
+        chP.data.labels=pL; chP.data.datasets[0].data=pD; chP.data.datasets[0].backgroundColor=pC;
+        chS.update("none"); chP.update("none"); chSig=sig;
+      }
+      return;
+    }
+    if(chS)chS.destroy(); if(chP)chP.destroy(); chSig=sig;
     if(e1)chS=new Chart(e1,{type:"doughnut",data:{labels:sL,datasets:[{data:sD,backgroundColor:sC,borderWidth:2,borderColor:"#fff"}]},options:opt});
     if(e2)chP=new Chart(e2,{type:"doughnut",data:{labels:pL,datasets:[{data:pD,backgroundColor:pC,borderWidth:2,borderColor:"#fff"}]},options:opt});
   }
 
   // ---------- events ----------
-  function wire(){
-    document.querySelectorAll(".kpi").forEach(el=>el.onclick=()=>{const k=el.dataset.k;state.quick=(state.quick===k?"all":k);save();render();});
-    document.querySelectorAll("[data-quick]").forEach(el=>el.onclick=()=>{state.quick=el.dataset.quick;save();render();});
-    document.querySelectorAll("[data-pri]").forEach(el=>el.onclick=()=>{const k=el.dataset.pri;const i=state.pri.indexOf(k);if(i>-1)state.pri.splice(i,1);else state.pri.push(k);save();render();});
-    document.querySelectorAll("[data-type]").forEach(el=>el.onclick=()=>{const k=el.dataset.type;const i=state.type.indexOf(k);if(i>-1)state.type.splice(i,1);else state.type.push(k);save();render();});
-    document.querySelectorAll("[data-typeclear]").forEach(el=>el.onclick=()=>{state.type=[];save();render();});
-    document.querySelectorAll("[data-taskpanel]").forEach(el=>el.onclick=()=>{state.taskPanelOpen=!(state.taskPanelOpen!==false);save();render();});
-    document.querySelectorAll("[data-sec]").forEach(el=>el.onclick=()=>{const k=el.dataset.sec;state.collapsedSec[k]=!state.collapsedSec[k];save();render();});
-    document.querySelectorAll("[data-tg]").forEach(el=>el.onclick=()=>{const k=el.dataset.tg;state.openTaskGroups[k]=!state.openTaskGroups[k];save();const n=el.closest(".tg");if(n)n.classList.toggle("open");});
-    document.querySelectorAll("[data-gh]").forEach(el=>el.onclick=()=>{const g=el.dataset.gh;state.collapsed[g]=!state.collapsed[g];save();const n=document.querySelector('.group[data-g="'+g+'"]');if(n)n.classList.toggle("collapsed");});
-    document.querySelectorAll("[data-tasks]").forEach(el=>el.onclick=()=>{const id=el.dataset.tasks;state.openTasks[id]=!state.openTasks[id];save();const n=document.getElementById("tasks-"+id);if(n)n.classList.toggle("open");});
-    document.querySelectorAll('select[data-edit="status"]').forEach(el=>el.onchange=()=>{const t=TMAP[el.dataset.id];if(t)setStage(t,el.value);});
-    document.querySelectorAll('select[data-edit="priority"]').forEach(el=>el.onchange=()=>{const t=TMAP[el.dataset.id];if(t)setPriority(t,el.value);});
-    document.querySelectorAll('input[data-edit="target"]').forEach(el=>el.onchange=()=>{const t=TMAP[el.dataset.id];if(t)setTarget(t,el.value);});
-    document.querySelectorAll('input[data-tt]').forEach(el=>el.onchange=()=>{const t=TMAP[el.dataset.tt];if(t){const tk=t.tasks[+el.dataset.ti];if(tk)toggleTask(t,tk);}});
-    document.querySelectorAll('.tedit').forEach(el=>el.onclick=()=>startTaskEdit(el));
-    document.querySelectorAll('[data-addopen]').forEach(el=>el.onclick=()=>{const id=el.dataset.addopen;state.openTasks["add_"+id]=!state.openTasks["add_"+id];const n=document.getElementById("add-"+id);if(n){n.classList.toggle("open");const inp=n.querySelector("input");if(inp&&n.classList.contains("open"))inp.focus();}});
-    document.querySelectorAll('[data-addsave]').forEach(el=>el.onclick=()=>{const id=el.dataset.addsave;const t=TMAP[id];const n=document.querySelector('input[data-addinput="'+cssId(id)+'"]');if(t&&n){const v=n.value;n.value="";state.openTasks["add_"+id]=false;addTask(t,v);}});
-    document.querySelectorAll('input[data-addinput]').forEach(el=>el.onkeydown=(e)=>{if(e.key==="Enter"){const id=el.dataset.addinput;const t=TMAP[id];const v=el.value;el.value="";state.openTasks["add_"+id]=false;if(t)addTask(t,v);}});
-    document.querySelectorAll('select[data-edit="type"]').forEach(el=>el.onchange=()=>{const t=TMAP[el.dataset.id];if(t)setType(t,el.value);});
-    document.querySelectorAll('[data-details]').forEach(el=>el.onclick=()=>{const id=el.dataset.details;state.openDetails[id]=!state.openDetails[id];save();const dc=detailsCache[id];if(state.openDetails[id]&&(!dc||(!dc.loaded&&!dc.loading)))loadDetails(id);else render();});
-    document.querySelectorAll('[data-descsave]').forEach(el=>el.onclick=()=>{const id=el.dataset.descsave;const p=el.closest('.dpanel');const ta=p?p.querySelector('textarea.desc'):document.querySelector('textarea[data-desc="'+cssId(id)+'"]');if(ta)saveDesc(id,ta.value);});
-    document.querySelectorAll('[data-notesave]').forEach(el=>el.onclick=()=>{const id=el.dataset.notesave;const p=el.closest('.addnote');const n=p?p.querySelector('input'):document.querySelector('input[data-noteinput="'+cssId(id)+'"]');if(n){const v=n.value;n.value="";addNote(id,v);}});
-    document.querySelectorAll('input[data-noteinput]').forEach(el=>el.onkeydown=(e)=>{if(e.key==="Enter"){const id=el.dataset.noteinput;const v=el.value;el.value="";addNote(id,v);}});
+  function wire(roots){
+    // roots = new/changed elements from the in-place update (unchanged elements keep their handlers).
+    const $$=(sel)=>{ if(!roots) return document.querySelectorAll(sel); const out=[]; roots.forEach(r=>{ if(!r.isConnected) return; if(r.matches&&r.matches(sel)) out.push(r); r.querySelectorAll(sel).forEach(e=>out.push(e)); }); return out; };
+    $$(".kpi").forEach(el=>el.onclick=()=>{const k=el.dataset.k;state.quick=(state.quick===k?"all":k);save();render();});
+    $$("[data-quick]").forEach(el=>el.onclick=()=>{state.quick=el.dataset.quick;save();render();});
+    $$("[data-psretry]").forEach(el=>el.onclick=()=>{ propsTries=0; propsError=""; renderSoon(); loadServices(); });
+    $$("#ownerf").forEach(el=>el.onchange=()=>{ state.ownerF=el.value||"all"; save(); render(); });
+    $$("[data-ownerclear]").forEach(el=>el.onclick=()=>{ state.ownerF="all"; save(); render(); });
+    $$("[data-pri]").forEach(el=>el.onclick=()=>{const k=el.dataset.pri;const i=state.pri.indexOf(k);if(i>-1)state.pri.splice(i,1);else state.pri.push(k);save();render();});
+    $$("[data-type]").forEach(el=>el.onclick=()=>{const k=el.dataset.type;const i=state.type.indexOf(k);if(i>-1)state.type.splice(i,1);else state.type.push(k);save();render();});
+    $$("[data-typeclear]").forEach(el=>el.onclick=()=>{state.type=[];save();render();});
+    $$("[data-taskpanel]").forEach(el=>el.onclick=()=>{state.taskPanelOpen=!(state.taskPanelOpen!==false);save();render();});
+    $$("[data-sec]").forEach(el=>el.onclick=()=>{const k=el.dataset.sec;state.collapsedSec[k]=!state.collapsedSec[k];save();render();});
+    $$("[data-reporttoggle]").forEach(el=>el.onclick=()=>{state.reportOpen=!(state.reportOpen!==false);save();render();if(state.reportOpen!==false){loadOtaNotes();loadOtaEvents();}});
+    $$("[data-report]").forEach(el=>el.onclick=(e)=>{e.stopPropagation();state.reportPeriod=el.dataset.report;save();render();});
+    $$("[data-repfrom]").forEach(el=>el.onchange=()=>{state.reportFrom=el.value;save();render();});
+    $$("[data-repto]").forEach(el=>el.onchange=()=>{state.reportTo=el.value;save();render();});
+    $$("[data-tasksview]").forEach(el=>el.onclick=(e)=>{e.stopPropagation();state.tasksView=el.dataset.tasksview;save();render();});
+    $$("[data-repwho]").forEach(el=>el.onclick=(e)=>{e.stopPropagation();state.reportWho=el.dataset.repwho;save();render();});
+    $$("[data-viewlogs]").forEach(el=>el.onclick=(e)=>{e.stopPropagation();openActivityLogs();});
+    wirePS();
+    $$("[data-reprow]").forEach(el=>el.onclick=()=>{const k=el.dataset.reprow;state.reportRows[k]=!state.reportRows[k];save();const n=el.closest(".reptype");if(n)n.classList.toggle("open");});
+    $$("[data-tg]").forEach(el=>el.onclick=()=>{const k=el.dataset.tg;state.openTaskGroups[k]=!state.openTaskGroups[k];save();const n=el.closest(".tg");if(n)n.classList.toggle("open");});
+    $$("[data-gh]").forEach(el=>el.onclick=()=>{const g=el.dataset.gh;state.collapsed[g]=!state.collapsed[g];save();render();});
+    $$("[data-tasks]").forEach(el=>el.onclick=()=>{const id=el.dataset.tasks;state.openTasks[id]=!state.openTasks[id];save();const n=document.getElementById("tasks-"+id);if(n)n.classList.toggle("open");});
+    $$("[data-otarename]").forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); startOtaRename(el); });
+    $$("[data-otatog]").forEach(el=>el.onclick=()=>{const k=el.dataset.otatog;state.openOta[k]=!state.openOta[k];save();const n=el.closest(".ota-g");if(n)n.classList.toggle("open");});
+    $$('input[data-otastage]').forEach(el=>el.onchange=()=>{const k=el.dataset.otastage;const tid=k.split("|")[0];const t=TMAP[tid];if(!t)return;const part=k.slice(tid.length+1);const x=t.tasks.find(z=>String(z.id)===part);if(x)otaToggle(t,x,el.dataset.otast,el.checked);});
+    $$('[data-otadone]').forEach(el=>el.onclick=()=>{const k=el.dataset.otadone;const tid=k.split("|")[0];const t=TMAP[tid];if(!t)return;const part=k.slice(tid.length+1);const x=t.tasks.find(z=>String(z.id)===part);if(x)otaComplete(t,x);});
+    $$('select[data-edit="status"]').forEach(el=>el.onchange=()=>{const t=TMAP[el.dataset.id];if(t)setStage(t,el.value);});
+    $$('select[data-edit="priority"]').forEach(el=>el.onchange=()=>{const t=TMAP[el.dataset.id];if(t)setPriority(t,el.value);});
+    $$('input[data-edit="target"]').forEach(el=>el.onchange=()=>{const t=TMAP[el.dataset.id];if(t)setTarget(t,el.value);});
+    $$('input[data-tt]').forEach(el=>el.onchange=()=>{const t=TMAP[el.dataset.tt];if(t){const tk=t.tasks[+el.dataset.ti];if(tk)toggleTask(t,tk);}});
+    $$('.tedit').forEach(el=>el.onclick=()=>startTaskEdit(el));
+    $$('[data-addopen]').forEach(el=>el.onclick=()=>{const id=el.dataset.addopen;state.openTasks["add_"+id]=!state.openTasks["add_"+id];const n=document.getElementById("add-"+id);if(n){n.classList.toggle("open");const inp=n.querySelector("input");if(inp&&n.classList.contains("open"))inp.focus();}});
+    $$('[data-addsave]').forEach(el=>el.onclick=()=>{const id=el.dataset.addsave;const t=TMAP[id];const n=document.querySelector('input[data-addinput="'+cssId(id)+'"]');if(t&&n){const v=n.value;n.value="";state.openTasks["add_"+id]=false;addTask(t,v);}});
+    $$('input[data-addinput]').forEach(el=>el.onkeydown=(e)=>{if(e.key==="Enter"){const id=el.dataset.addinput;const t=TMAP[id];const v=el.value;el.value="";state.openTasks["add_"+id]=false;if(t)addTask(t,v);}});
+    $$('select[data-edit="type"]').forEach(el=>el.onchange=()=>{const t=TMAP[el.dataset.id];if(t)setType(t,el.value);});
+    $$('select[data-edit="owner"]').forEach(el=>el.onchange=()=>{const t=TMAP[el.dataset.id];if(t)setOwner(t,el.value);});
+    $$('input[data-pret]').forEach(el=>el.onchange=()=>{const t=TMAP[el.dataset.pret];if(t){const x=(t.prereqs||[])[+el.dataset.prei];if(x)togglePrereq(t,x);}});
+    $$('[data-preadd]').forEach(el=>el.onclick=()=>{const id=el.dataset.preadd;const t=TMAP[id];const inp=document.querySelector('input[data-preinput="'+cssId(id)+'"]');if(t&&inp){const v=inp.value;inp.value="";addPrereq(t,v,PRE_SCOPE[id]||"one");}});
+    $$('input[data-preinput]').forEach(el=>el.onkeydown=(e)=>{if(e.key==="Enter"){e.preventDefault();const id=el.dataset.preinput;const t=TMAP[id];const v=el.value;el.value="";if(t)addPrereq(t,v,PRE_SCOPE[id]||"one");}});
+    $$('input[data-prescope]').forEach(el=>el.onchange=()=>{ if(el.checked) PRE_SCOPE[el.dataset.prescope]=el.value; });
+    $$('[data-prerename]').forEach(el=>el.onclick=(e)=>{e.preventDefault();e.stopPropagation();startPrereqRename(el);});
+    $$('[data-preremove]').forEach(el=>el.onclick=(e)=>{e.preventDefault();e.stopPropagation();const p=el.dataset.preremove.split("|");const t=TMAP[p[0]];if(t)removePrereq(t,+p[1]);});
+    $$('[data-details]').forEach(el=>el.onclick=()=>{const id=el.dataset.details;state.openDetails[id]=!state.openDetails[id];save();const dc=detailsCache[id];if(state.openDetails[id]&&(!dc||(!dc.loaded&&!dc.loading)))loadDetails(id);else render();});
+    $$('[data-descsave]').forEach(el=>el.onclick=()=>{const id=el.dataset.descsave;const p=el.closest('.dpanel');const ta=p?p.querySelector('textarea.desc'):document.querySelector('textarea[data-desc="'+cssId(id)+'"]');if(ta)saveDesc(id,ta.value);});
+    $$('[data-notesave]').forEach(el=>el.onclick=()=>{const id=el.dataset.notesave;const p=el.closest('.addnote');const n=p?p.querySelector('input'):document.querySelector('input[data-noteinput="'+cssId(id)+'"]');if(n){const v=n.value;n.value="";addNote(id,v);}});
+    $$('input[data-noteinput]').forEach(el=>el.onkeydown=(e)=>{if(e.key==="Enter"){const id=el.dataset.noteinput;const v=el.value;el.value="";addNote(id,v);}});
     const q=document.getElementById("q");
     if(q){ q.oninput=()=>{state.q=q.value;save();clearTimeout(window.__qd);window.__qd=setTimeout(()=>{render();const n=document.getElementById("q");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length);}},220);}; }
   }
@@ -946,6 +2513,7 @@
   content.addEventListener("focusin",e=>{ if(e.target.matches&&e.target.matches("select,input,textarea")) editing=true; });
   content.addEventListener("focusout",()=>{ setTimeout(()=>{editing=false;},300); });
   setInterval(()=>{ if(savingCount>0||editing||document.hidden) return; load(true); }, 30000);
+  loadTeam();
   load();
 })();
 </script>

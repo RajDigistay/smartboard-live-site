@@ -3,6 +3,9 @@
   "functions": {
     "api/hs.js": {
       "maxDuration": 30
+    },
+    "api/report.js": {
+      "maxDuration": 60
     }
   },
   "headers": [

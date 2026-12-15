@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Did What</title>
+<style>
+  :root{--bg:#f1f4f9;--panel:#fff;--ink:#0f172a;--muted:#64748b;--faint:#94a3b8;--line:#e2e8f0;--line2:#eef2f7;--accent:#4f46e5;--green:#16a34a;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px;}
+  h1{font-size:22px;margin:0 0 4px;}
+  .sub{color:var(--muted);margin:0 0 16px;}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px;}
+  .bar label{font-size:12px;font-weight:700;color:var(--muted);display:flex;gap:6px;align-items:center;}
+  input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 9px;}
+  button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:7px 14px;background:var(--accent);color:#fff;cursor:pointer;}
+  button.sec{background:#fff;color:var(--ink);border:1px solid var(--line);}
+  .msg{color:var(--muted);padding:10px 2px;}
+  .err{color:#b91c1c;}
+  .tiles{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:130px;}
+  .tile .n{font-size:22px;font-weight:800;}
+  .tile .l{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
+  .person{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;}
+  .person h2{font-size:16px;margin:0 0 8px;display:flex;gap:8px;align-items:center;}
+  .pill{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;background:#eef0ff;color:#3730a3;}
+  .prop{border-top:1px solid var(--line2);padding:8px 0;}
+  .prop h3{font-size:13px;margin:0 0 4px;}
+  .prop h3 span{font-weight:400;color:var(--muted);}
+  .row{display:grid;grid-template-columns:62px minmax(120px,190px) minmax(0,1fr);gap:10px;font-size:12.5px;padding:3px 0;}
+  .t{color:var(--muted);font-variant-numeric:tabular-nums;}
+  .f{font-weight:700;}
+  .ev{display:block;color:var(--faint);font-size:11.5px;}
+  .likely{color:#c2410c;}
+  .nr{color:#b91c1c;}
+  .chg del{color:var(--faint);}
+  @media(max-width:640px){ .row{grid-template-columns:52px minmax(0,1fr);} .row .v{grid-column:1/-1;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Who did what</h1>
+  <p class="sub">Every change on the Smart Board tickets for one day (IST), with who made it and how that's known. Admins only, read-only.</p>
+  <div class="bar">
+    <label>Day <input type="date" id="day"></label>
+    <label id="passwrap" style="display:none">Passcode <input type="password" id="pass" autocomplete="off"></label>
+    <button id="run">Show report</button>
+    <button class="sec" id="dl" style="display:none">Download JSON</button>
+  </div>
+  <div id="out" class="msg">Pick a day and press Show report.</div>
+</div>
+<script>
+(function(){
+  var STAGE={"1":"New","3825884908":"In-Progress","3":"Waiting on us","3825884907":"Hold","2":"Waiting on Customer","4":"Closed"};
+  var PRI={HIGH:"High",MEDIUM:"Medium",LOW:"Low",URGENT:"Urgent"};
+  var last=null;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function getPass(){try{return localStorage.getItem("smartboard.pass")||"";}catch(e){return "";}}
+  var d=new Date(); d.setDate(d.getDate()-1);
+  document.getElementById("day").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  if(!getPass()) document.getElementById("passwrap").style.display="";
+  function val(c,v){
+    if(v==null||v==="") return "—";
+    if(c.fieldKey==="hs_pipeline_stage") return STAGE[v]||v;
+    if(c.fieldKey==="hs_ticket_priority") return PRI[v]||v;
+    if(c.fieldKey==="closed_date"||c.fieldKey==="hs_timestamp"){ var x=new Date(isNaN(+v)?v:+v); return isNaN(x)?v:x.toLocaleDateString([], {day:"numeric",month:"short",year:"numeric"}); }
+    var s=String(v).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+    return s.length>160?s.slice(0,160)+"…":s;
+  }
+  function clock(ts){var x=new Date(ts);return isNaN(x)?"":x.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}
+  function what(c){
+    var label=c.field+(c.ota?(": "+c.ota):"")+(c.task&&c.field!=="Task added"?(": "+c.task):"");
+    var change;
+    if(c.kind==="ota") change=c.to==="ticked"?"Ticked":"Unticked";
+    else if(c.kind==="activity"||c.field==="Task added") change=esc(c.to);
+    else change='<del>'+esc(val(c,c.from))+'</del> → <b>'+esc(val(c,c.to))+'</b>';
+    var cls=c.likely?"likely":(c.who?"":"nr");
+    return '<div class="row"><span class="t">'+esc(clock(c.ts))+'</span><span class="f">'+esc(label)+'</span><span class="v chg">'+change+'<span class="ev '+cls+'">'+esc(c.how||"")+'</span></span></div>';
+  }
+  function render(r){
+    var groups={}, order=[];
+    r.changes.forEach(function(c){ var k=c.who?(c.likely?c.who+" (likely)":c.who):"Not recorded"; if(!groups[k]){groups[k]=[];order.push(k);} groups[k].push(c); });
+    order.sort(function(a,b){ var na=a==="Not recorded", nb=b==="Not recorded"; if(na!==nb) return na?1:-1; return a.localeCompare(b); });
+    var h='<div class="tiles"><div class="tile"><div class="n">'+r.changes.length+'</div><div class="l">Changes on '+esc(r.day)+'</div></div>';
+    order.forEach(function(k){ h+='<div class="tile"><div class="n">'+groups[k].length+'</div><div class="l">'+esc(k)+'</div></div>'; });
+    h+='</div>';
+    if(!r.changes.length) return h+'<div class="msg">No changes recorded on this day.</div>';
+    order.forEach(function(k){
+      var byP={}, po=[];
+      groups[k].forEach(function(c){ var p=(c.property||"— No property —")+"|||"+(c.subject||""); if(!byP[p]){byP[p]=[];po.push(p);} byP[p].push(c); });
+      po.sort();
+      h+='<div class="person"><h2>'+esc(k)+' <span class="pill">'+groups[k].length+' changes</span></h2>';
+      po.forEach(function(p){ var parts=p.split("|||"); h+='<div class="prop"><h3>🏨 '+esc(parts[0])+' <span>· '+esc(parts[1])+'</span></h3>'+byP[p].map(what).join("")+'</div>'; });
+      h+='</div>';
+    });
+    return h;
+  }
+  document.getElementById("run").onclick=function(){
+    var out=document.getElementById("out"), day=document.getElementById("day").value;
+    var pass=getPass()||document.getElementById("pass").value;
+    if(!day){ out.innerHTML='<span class="err">Pick a day.</span>'; return; }
+    if(!pass){ out.innerHTML='<span class="err">Enter the board passcode.</span>'; return; }
+    out.className="msg"; out.textContent="Reading HubSpot history… this can take up to a minute.";
+    fetch("/api/report",{method:"POST",headers:{"content-type":"application/json","x-board-pass":pass},body:JSON.stringify({day:day})})
+      .then(function(r){ return r.json().then(function(j){ return {s:r.status,j:j}; }); })
+      .then(function(x){
+        if(x.s===401){ out.innerHTML='<span class="err">Wrong passcode.</span>'; document.getElementById("passwrap").style.display=""; return; }
+        if(x.s===403){ out.innerHTML='<span class="err">This report is for admins only.</span>'; return; }
+        if(x.j.error){ out.innerHTML='<span class="err">'+esc(x.j.error)+'</span>'; return; }
+        last=x.j; out.className=""; out.innerHTML=render(x.j); document.getElementById("dl").style.display="";
+      })
+      .catch(function(){ out.innerHTML='<span class="err">Could not reach the server.</span>'; });
+  };
+  document.getElementById("dl").onclick=function(){
+    if(!last) return;
+    var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,1)],{type:"application/json"}));
+    a.download="who-did-what-"+last.day+".json"; a.click();
+  };
+})();
+</script>
+</body>
+</html>
