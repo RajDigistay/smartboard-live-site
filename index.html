@@ -53,7 +53,7 @@
   .sync.saving .pip{animation:pulse 1s infinite;}
   @keyframes pulse{50%{opacity:.3}}
 
-  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:6px 0 18px;}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:6px 0 18px;}
   .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 13px;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s,border-color .12s,box-shadow .12s;position:relative;overflow:hidden;}
   .kpi:hover{transform:translateY(-2px);}
   .kpi .n{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1;}
@@ -61,7 +61,12 @@
   .kpi .bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--faint);}
   .kpi.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft),var(--shadow);}
   .kpi[data-k="overdue"] .bar{background:var(--red)} .kpi[data-k="overdue"] .n{color:var(--red)}
-  .kpi[data-k="due7"] .bar{background:var(--amber)} .kpi[data-k="due7"] .n{color:var(--amber)}
+  .kpi[data-k="duetoday"] .bar{background:#ea580c} .kpi[data-k="duetoday"] .n{color:#ea580c}
+  .kpi[data-k="duetomorrow"] .bar{background:#f59e0b} .kpi[data-k="duetomorrow"] .n{color:#f59e0b}
+  .kpi[data-k="due7"] .bar{background:#ca8a04} .kpi[data-k="due7"] .n{color:#ca8a04}
+  /* the three status cards carry their stage's own colour, the same one the group headings use */
+  .kpi[data-k="inprogress"] .bar{background:#d97706} .kpi[data-k="inprogress"] .n{color:#d97706}
+  .kpi[data-k="waitingus"] .bar{background:#0891b2} .kpi[data-k="waitingus"] .n{color:#0891b2}
   .kpi[data-k="actionable"] .bar{background:var(--green)} .kpi[data-k="actionable"] .n{color:var(--green)}
   .kpi[data-k="waiting"] .bar{background:#9333ea} .kpi[data-k="waiting"] .n{color:#9333ea}
   .kpi[data-k="open"] .bar{background:var(--accent)} .kpi[data-k="open"] .n{color:var(--accent)}
@@ -215,7 +220,10 @@
   .addnote input{flex:1;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:6px 9px;outline:none;}
   .addnote input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);}
   .addnote button{font:inherit;font-size:11.5px;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:8px;padding:7px 12px;cursor:pointer;}
+  /* Widest first: these all match on a narrow screen, and the last one that matches wins. */
+  @media(max-width:1080px){ .kpis{grid-template-columns:repeat(4,1fr)} }
   @media(max-width:760px){ .kpis{grid-template-columns:repeat(3,1fr)} .grid2{grid-template-columns:1fr} .right{min-width:74px} }
+  @media(max-width:520px){ .kpis{grid-template-columns:repeat(2,1fr)} }
 
   /* Shared pending tasks view */
   .taskpanel-h,.sec-h{cursor:pointer;}
@@ -729,7 +737,7 @@
   };
   const PRI_ORDER=["URGENT","HIGH","MEDIUM","LOW","NONE"];
   // Must match BUILD in api/hs.js. When the server is newer, this open page reloads to pick up the new code.
-  const BUILD="2026-12-15d";
+  const BUILD="2026-12-15e";
   async function checkBuild(){
     try{
       const r=await window.cowork.callMcpTool("build",{});
@@ -2575,17 +2583,13 @@
     const C=document.getElementById("content"); const sy=window.scrollY;
     const _focus=captureFocus(C);
     const open=TICKETS.filter(t=>!t.closed&&baseMatch(t));
-    const counts={
-      overdue:TICKETS.filter(t=>baseMatch(t)&&t.overdue).length,
-      due7:TICKETS.filter(t=>baseMatch(t)&&!t.closed&&t.target&&dayDiff(t.target,todayStr())>=0&&dayDiff(t.target,todayStr())<=7).length,
-      actionable:TICKETS.filter(t=>baseMatch(t)&&t.actionable&&!t.closed).length,
-      waiting:TICKETS.filter(t=>baseMatch(t)&&t.stage==="2").length,
-      open:open.length,
-      closed:TICKETS.filter(t=>baseMatch(t)&&t.closed).length
-    };
+    const counts={};
+    Object.keys(QUICK).forEach(k=>{ counts[k]=TICKETS.filter(t=>baseMatch(t)&&QUICK[k](t)).length; });
     document.getElementById("sub").innerHTML='Owner <b>'+esc(ownerName)+'</b> · <b>'+TICKETS.length+'</b> tickets · '+counts.open+' open · edit any field below to update HubSpot';
 
-    const tiles=[["overdue","Overdue"],["due7","Due ≤ 7 days"],["actionable","Actionable now"],["waiting","Waiting on customer"],["open","Open total"],["closed","Closed"]];
+    // Row one is "when is it due", row two is "where has it got to".
+    const tiles=[["overdue","Overdue"],["duetoday","Due today"],["duetomorrow","Due tomorrow"],["due7","Due ≤ 7 days"],["actionable","Actionable now"],
+                 ["inprogress","In progress"],["waitingus","Waiting on us"],["waiting","Waiting on customer"],["open","Open total"],["closed","Closed"]];
     let html='<div class="kpis">'+tiles.map(a=>'<div class="kpi'+(state.quick===a[0]?' active':'')+'" data-k="'+a[0]+'"><div class="bar"></div><div class="n">'+counts[a[0]]+'</div><div class="l">'+a[1]+'</div></div>').join("")+'</div>';
 
     html+='<div class="topfilter"><span class="lab">Filter by type</span>'
@@ -2613,7 +2617,7 @@
     if(waOpen){ html+='<div class="panel-b">'+(waiting.length?waiting.map(t=>ticketRow(t,null)).join(""):'<div class="empty">No tickets waiting on customers.</div>')+'</div>'; }
     html+='</div>';
 
-    html+='<div class="panel"><div class="filters">'
+    html+='<div class="panel" id="ticketlist"><div class="filters">'
       +'<div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>'
       +'<input id="q" placeholder="Search ticket or hotel…" value="'+esc(state.q)+'"></div>'
       +'<div class="chips"><span class="lab">Show</span>'
@@ -2650,15 +2654,34 @@
   }
   function cssId(id){ return String(id).replace(/"/g,'\\"'); }
 
+  // One definition per card, used BOTH for the number on the card and for the filtering it does,
+  // so the count and the list it opens can never disagree. dayDiff(target, today) is 0 today,
+  // 1 tomorrow, negative once it has slipped.
+  const QUICK={
+    overdue:     t=>!!t.overdue,
+    duetoday:    t=>!t.closed&&!!t.target&&dayDiff(t.target,todayStr())===0,
+    duetomorrow: t=>!t.closed&&!!t.target&&dayDiff(t.target,todayStr())===1,
+    due7:        t=>!t.closed&&!!t.target&&dayDiff(t.target,todayStr())>=0&&dayDiff(t.target,todayStr())<=7,
+    actionable:  t=>t.actionable&&!t.closed,
+    inprogress:  t=>t.stage==="3825884908",
+    waitingus:   t=>t.stage==="3",
+    waiting:     t=>t.stage==="2",
+    open:        t=>!t.closed,
+    closed:      t=>!!t.closed
+  };
+  // "Due today" and "Due tomorrow" are inside "Due <= 7 days" on purpose: the week card answers
+  // "what is coming", the day cards answer "what is due now". The numbers overlap by design.
+
+  // render() puts the page back where it was, so the jump has to come after it.
+  function jumpToTickets(){
+    requestAnimationFrame(function(){
+      const el=document.getElementById("ticketlist");
+      if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  }
+
   function passFilters(t){
-    switch(state.quick){
-      case "overdue": if(!t.overdue) return false; break;
-      case "due7": if(!(!t.closed&&t.target&&dayDiff(t.target,todayStr())>=0&&dayDiff(t.target,todayStr())<=7)) return false; break;
-      case "actionable": if(!(t.actionable&&!t.closed)) return false; break;
-      case "waiting": if(t.stage!=="2") return false; break;
-      case "open": if(t.closed) return false; break;
-      case "closed": if(!t.closed) return false; break;
-    }
+    if(state.quick && state.quick!=="all" && QUICK[state.quick] && !QUICK[state.quick](t)) return false;
     if(state.pri.length && state.pri.indexOf(t.pri)===-1) return false;
     if(state.type.length && state.type.indexOf(t.type)===-1) return false;
     if(state.q && !passQ(t)) return false;
@@ -2700,7 +2723,9 @@
   function wire(roots){
     // roots = new/changed elements from the in-place update (unchanged elements keep their handlers).
     const $$=(sel)=>{ if(!roots) return document.querySelectorAll(sel); const out=[]; roots.forEach(r=>{ if(!r.isConnected) return; if(r.matches&&r.matches(sel)) out.push(r); r.querySelectorAll(sel).forEach(e=>out.push(e)); }); return out; };
-    $$(".kpi").forEach(el=>el.onclick=()=>{const k=el.dataset.k;state.quick=(state.quick===k?"all":k);save();render();});
+    // Clicking a card filters the ticket list below and takes you straight down to it. Clicking
+    // the same card again clears the filter and stays put, so it works as a toggle.
+    $$(".kpi").forEach(el=>el.onclick=()=>{const k=el.dataset.k;const off=(state.quick===k);state.quick=(off?"all":k);save();render();if(!off) jumpToTickets();});
     $$("[data-quick]").forEach(el=>el.onclick=()=>{state.quick=el.dataset.quick;save();render();});
     $$("[data-psretry]").forEach(el=>el.onclick=()=>{ propsTries=0; propsError=""; renderSoon(); loadServices(); });
     $$("#ownerf").forEach(el=>el.onchange=()=>{ state.ownerF=el.value||"all"; save(); render(); });

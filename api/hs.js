@@ -25,7 +25,7 @@ const OWNER = "165370772"; // Raj Kumar — portal 242531638 (na2)
 const auth = require("./_auth");
 const { isAdmin: roleIsAdmin, isSuperAdmin: roleIsSuperAdmin, normRole } = auth;
 // Bump together with BUILD in index.html: open boards that run older code reload themselves.
-const BUILD = "2026-12-15d";
+const BUILD = "2026-12-15e";
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
