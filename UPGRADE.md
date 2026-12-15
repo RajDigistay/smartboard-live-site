@@ -73,10 +73,23 @@ prompted, then **👥 Users** → add each person (email, name, role) → pass o
 one-time password shown once. See [README.md § 5](README.md#5-use-it).
 
 Use the display names people already have in the activity log, or old entries
-won't line up with new ones. As of 2026-12-15 the board holds **Raj**,
-**Shubham**, **Shubham Shiraguppi** and **Shivendu Gaur** — note that the two
-Shubham spellings both exist, so check which one belongs to whom before adding
-them, and reuse that exact spelling.
+won't line up with new ones.
+
+Checked against HubSpot on 2026-12-15: the `smartboard_owner` dropdown has
+accumulated **seven** labels for **four** people — `Ajay`, `Raj`, `shivendu`,
+`shubham S`, `Shubham`, `Shubham Shiraguppi`, `Shivendu Gaur`. Of the 32
+tickets that carry an owner, **none** uses `Shubham`, `shubham S` or
+`shivendu`, and only the full names appear in the activity log. So the short
+forms are dead labels, not people:
+
+| Add this | Not these |
+| --- | --- |
+| `Raj` | — |
+| `Shubham Shiraguppi` | `Shubham`, `shubham S` |
+| `Shivendu Gaur` | `shivendu` |
+
+Adding a separate "Shubham" would create an account for somebody who does not
+exist.
 
 ## Step 5 — Delete the old passcode variables
 
