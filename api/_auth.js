@@ -271,8 +271,18 @@ async function login(req, email, password) {
 async function changeOwnPassword(user, currentPassword, newPassword) {
   const problem = passwordProblem(newPassword);
   if (problem) return { ok: false, status: 400, error: problem };
-  if (!(await verifyPassword(currentPassword, user.pass_hash))) {
-    return { ok: false, status: 401, error: "Your current password isn't right" };
+  // Someone still on a one-time password has already proved they hold it: the session token in
+  // their hand was minted by that password moments ago, and nothing else issues one. Asking for
+  // it a second time proves nothing, and it invites the browser's password manager to autofill
+  // a stored credential over the field. For a voluntary change the check still earns its keep,
+  // because it stops a walk-up on an unattended signed-in session.
+  if (!user.must_change) {
+    if (!(await verifyPassword(currentPassword, user.pass_hash))) {
+      // 400, not 401. A 401 here is indistinguishable from an expired session, so the client
+      // clears the token and drops to the sign-in screen — which sends the person round the
+      // same loop instead of showing them what was actually wrong.
+      return { ok: false, status: 400, error: "Your current password isn't right" };
+    }
   }
   if (await verifyPassword(newPassword, user.pass_hash)) {
     return { ok: false, status: 400, error: "That's the same as your current password" };

@@ -574,7 +574,10 @@
     for(var k in (payload||{})) if(Object.prototype.hasOwnProperty.call(payload,k)) body[k]=payload[k];
     return fetch("/api/auth",{method:"POST",headers:h,body:JSON.stringify(body)}).then(function(r){
       return r.json().catch(function(){ return {}; }).then(function(j){
-        if(r.status===401 && action!=="login"){ clearAuth(); gateWhenReady("signin","Your session has expired — sign in again"); }
+        // change_password answers 400 for a bad field now, so a 401 from it really would be a
+        // dead session — but never clear the token mid-change on any status: that is what sent
+        // people round the sign-in loop instead of telling them what was wrong.
+        if(r.status===401 && action!=="login" && action!=="change_password"){ clearAuth(); gateWhenReady("signin","Your session has expired — sign in again"); }
         if(r.status===403 && j && j.mustChange){ var m=getMe()||{}; m.mustChange=true; setMe(m); gateWhenReady("newpass",""); }
         return {ok:r.status>=200&&r.status<300, status:r.status, data:j||{}};
       });
@@ -601,7 +604,6 @@
         +'<h1>Set your password</h1>'
         +'<p class="lead">You\'re signed in as <b>'+String(me.email||"").replace(/[&<>"]/g,"")+'</b>.<br>Choose a password only you know.</p>'
         +'<div class="err"></div>'
-        +'<label for="gcur">Current (one-time) password</label><input id="gcur" type="password" autocomplete="current-password">'
         +'<label for="gnew">New password</label><input id="gnew" type="password" autocomplete="new-password" placeholder="At least 10 characters">'
         +'<label for="gnew2">Repeat new password</label><input id="gnew2" type="password" autocomplete="new-password">'
         +'<button id="gbtn">Save password</button>'
@@ -639,11 +641,11 @@
       });
     }
     function submitNewPass(){
-      var cur=g.querySelector("#gcur").value||"", a=g.querySelector("#gnew").value||"", b=g.querySelector("#gnew2").value||"";
-      if(!cur||!a){ err.textContent="Fill in every field"; return; }
+      var a=g.querySelector("#gnew").value||"", b=g.querySelector("#gnew2").value||"";
+      if(!a){ err.textContent="Choose a new password"; return; }
       if(a!==b){ err.textContent="The two new passwords don't match"; return; }
       busy(true,"Saving…");
-      window.boardApi("change_password",{currentPassword:cur,newPassword:a}).then(function(r){
+      window.boardApi("change_password",{newPassword:a}).then(function(r){
         if(r.ok && r.data.token){ setTok(r.data.token); setMe(r.data.user); location.reload(); return; }
         busy(false,"");
         err.textContent = r.data.error || ("Couldn't save ("+r.status+")");
@@ -727,7 +729,7 @@
   };
   const PRI_ORDER=["URGENT","HIGH","MEDIUM","LOW","NONE"];
   // Must match BUILD in api/hs.js. When the server is newer, this open page reloads to pick up the new code.
-  const BUILD="2026-12-15c";
+  const BUILD="2026-12-15d";
   async function checkBuild(){
     try{
       const r=await window.cowork.callMcpTool("build",{});
